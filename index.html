@@ -119,6 +119,14 @@
     <!-- Main Container -->
     <main class="max-w-5xl mx-auto px-4 mt-4 space-y-6">
 
+        <!-- Tabs -->
+        <div id="tabBar" class="flex gap-2 bg-white p-1.5 rounded-2xl shadow-sm border border-slate-100 no-print">
+            <button id="tabBudgetBtn" onclick="showTab('budget')" class="flex-1 py-2.5 rounded-xl text-sm font-semibold">ബജറ്റ്</button>
+            <button id="tabOffersBtn" onclick="showTab('offers')" class="flex-1 py-2.5 rounded-xl text-sm font-semibold"><span>ഓഫറുകൾ</span><span id="offersBadge" class="hidden bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span></button>
+        </div>
+
+        <div id="budgetView" class="space-y-6">
+
         <!-- 1. Overview Dashboard Cards -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
             <!-- Total Budget Card (Editable) -->
@@ -356,6 +364,8 @@
 
             </div>
         </div>
+        </div><!-- /budgetView -->
+        <div id="offersView" class="hidden space-y-6"></div>
     </main>
 
     <!-- Toast Notification -->
@@ -502,7 +512,9 @@
             'നിങ്ങളുടെ പേര്': 'Your name',
             'റൂം കോഡ് (കുറഞ്ഞത് 8, ഇംഗ്ലീഷ്)': 'Room code (min. 8 characters, English)',
             'പുതിയത്': 'New',
-            'ചേരുക': 'Join'
+            'ചേരുക': 'Join',
+            'ബജറ്റ്': 'Budget',
+            'ഓഫറുകൾ': 'Offers'
         };
         const I18N_ATTR_EN = {
             'റൂം / പേര് മാറ്റുക': 'Change room / name',
@@ -517,7 +529,7 @@
         const textOrig = new WeakMap();
 
         function translateStatic() {
-            const skip = ['expenseListContainer', 'categoriesContainer', 'alertsContainer', 'tipsContainer', 'toast'];
+            const skip = ['expenseListContainer', 'categoriesContainer', 'alertsContainer', 'tipsContainer', 'offersView', 'toast'];
             const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
             const nodes = [];
             let n;
@@ -569,6 +581,307 @@
             ).join('');
         }
 
+        // ---------------- Offers tab (flyer links, price compare, shopping list, food deals) ----------------
+        let currentTab = 'budget';
+        let offerSearch = '';
+        let showExpired = false;
+
+        const gsearch = q => 'https://www.google.com/search?q=' + encodeURIComponent(q);
+        const FLYER_LINKS = [
+            { name: 'ClicFlyer', url: 'https://clicflyer.com', desc: ['എല്ലാ കടകളുടെയും ഫ്ലയറുകൾ', 'Flyers from all stores'] },
+            { name: 'LuLu', url: 'https://gcc.luluhypermarket.com/en-sa/', desc: ['LuLu ഓൺലൈൻ ഓഫറുകൾ', 'LuLu online offers'] },
+            { name: 'Panda', url: 'https://panda.com.sa', desc: ['Panda ഔദ്യോഗിക സൈറ്റ്', 'Panda official site'] },
+            { name: 'Othaim', url: 'https://linktr.ee/alothaimoffers', desc: ['ഒതൈം ഓഫർ ലിങ്കുകൾ', 'Othaim offer links'] },
+            { name: 'Danube', url: gsearch('Danube offers Jeddah this week') },
+            { name: 'Tamimi', url: gsearch('Tamimi Markets offers Jeddah this week') },
+            { name: 'Carrefour', url: gsearch('Carrefour Saudi offers Jeddah this week') },
+            { name: 'BinDawood', url: gsearch('BinDawood offers Jeddah this week') },
+            { name: 'Farm', url: gsearch('Farm Superstores offers Jeddah this week') }
+        ];
+        const FOOD_LINKS = [
+            { name: 'HungerStation', url: gsearch('HungerStation offers Jeddah today') },
+            { name: 'Jahez', url: gsearch('Jahez offers Jeddah today') },
+            { name: 'Talabat', url: gsearch('Talabat Saudi offers Jeddah today') },
+            { name: 'Keeta', url: gsearch('Keeta Saudi offers Jeddah today') }
+        ];
+        const STORE_NAMES = ['LuLu', 'Panda', 'Othaim', 'Danube', 'Tamimi', 'Carrefour', 'BinDawood', 'Farm'];
+
+        const fmtP = n => Number.isInteger(n) ? n.toLocaleString('en-US') : n.toFixed(2).replace(/0$/, '');
+        const normTxt = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        const offerActive = o => !o.until || o.until >= todayStr();
+        function daysLeft(until) {
+            if (!until) return null;
+            return Math.round((new Date(until + 'T00:00:00') - new Date(todayStr() + 'T00:00:00')) / 86400000);
+        }
+        function untilBadge(until) {
+            const d = daysLeft(until);
+            if (d === null) return '';
+            if (d < 0) return `<span class="text-[10px] font-semibold text-slate-400">${L('കഴിഞ്ഞു', 'expired')}</span>`;
+            if (d === 0) return `<span class="text-[10px] font-bold text-rose-600">${L('ഇന്ന് തീരും', 'ends today')}</span>`;
+            if (d <= 2) return `<span class="text-[10px] font-bold text-amber-600">${L(`${d} ദിവസം ബാക്കി`, `${d} day${d > 1 ? 's' : ''} left`)}</span>`;
+            return `<span class="text-[10px] text-slate-500">${L('വരെ', 'until')} ${formatDateMl(until)}</span>`;
+        }
+        function bestOfferFor(name) {
+            const n = normTxt(name);
+            if (!n) return null;
+            const c = appState.offers
+                .filter(o => o.type !== 'food' && offerActive(o) && (normTxt(o.item).includes(n) || n.includes(normTxt(o.item))))
+                .sort((a, b) => a.price - b.price);
+            return c[0] || null;
+        }
+
+        function showTab(t) {
+            currentTab = t;
+            document.getElementById('budgetView').classList.toggle('hidden', t !== 'budget');
+            document.getElementById('offersView').classList.toggle('hidden', t !== 'offers');
+            const base = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 ';
+            document.getElementById('tabBudgetBtn').className = base + (t === 'budget' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50');
+            document.getElementById('tabOffersBtn').className = base + (t === 'offers' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50');
+        }
+
+        function buildOffersView() {
+            const el = document.getElementById('offersView');
+            if (!el) return;
+            const card = 'bg-white p-5 rounded-2xl shadow-sm border border-slate-100';
+            const h2 = 'text-base font-bold text-slate-800 mb-1';
+            const inp = 'w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition';
+            const lbl = 'block text-xs font-semibold text-slate-600 mb-1';
+            const btn = 'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition';
+            const linkCls = 'flex flex-col justify-center px-3 py-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 transition';
+            const mkLink = f => `<a href="${f.url}" target="_blank" rel="noopener noreferrer" class="${linkCls}">
+                    <span class="text-sm font-bold text-slate-800">${f.name} ↗</span>
+                    <span class="text-[11px] text-slate-500">${f.desc ? L(f.desc[0], f.desc[1]) : L('ഗൂഗിളിൽ തിരയുക', 'Search on Google')}</span></a>`;
+
+            el.innerHTML = `
+                <div id="offersSoon" class="space-y-2"></div>
+
+                <section class="${card}">
+                    <h2 class="${h2}">${L('ഔദ്യോഗിക ഫ്ലയറുകൾ / ഓഫർ പേജുകൾ', 'Official flyers & offer pages')}</h2>
+                    <p class="text-xs text-slate-500 mb-3">${L('അവിടെ പുതിയ ഓഫറുകൾ നോക്കി, നല്ലത് താഴെ ചേർക്കുക. രണ്ടുപേർക്കും കാണാം.', 'Check the latest offers there and add the good ones below. Both of you will see them.')}</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${FLYER_LINKS.map(mkLink).join('')}</div>
+                </section>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="space-y-6">
+                <section class="${card}">
+                    <h2 class="${h2}">${L('ഓഫർ ചേർക്കുക', 'Add an offer')}</h2>
+                    <form id="offerForm" onsubmit="addOffer(event)" class="space-y-3 mt-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div><label class="${lbl}">${L('സാധനം *', 'Item *')}</label>
+                                <input name="offItem" required maxlength="60" placeholder="${L('ഉദാ: അരി 5kg', 'e.g. Rice 5kg')}" class="${inp}"></div>
+                            <div><label class="${lbl}">${L('കട *', 'Store *')}</label>
+                                <input name="offStore" required maxlength="30" list="storeList" placeholder="LuLu" class="${inp}">
+                                <datalist id="storeList">${STORE_NAMES.map(s => `<option value="${s}">`).join('')}</datalist></div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div><label class="${lbl}">${L('ഓഫർ വില (SAR) *', 'Offer price (SAR) *')}</label>
+                                <input name="offPrice" type="number" step="0.05" min="0" required class="${inp}"></div>
+                            <div><label class="${lbl}">${L('സാധാരണ വില', 'Normal price')}</label>
+                                <input name="offNormal" type="number" step="0.05" min="0" class="${inp}"></div>
+                            <div class="col-span-2 sm:col-span-1"><label class="${lbl}">${L('അളവ് / പാക്ക്', 'Size / pack')}</label>
+                                <input name="offUnit" maxlength="20" placeholder="1 kg" class="${inp}"></div>
+                        </div>
+                        <div><label class="${lbl}">${L('ഓഫർ തീരുന്ന തീയതി', 'Offer ends on')}</label>
+                            <input name="offUntil" type="date" class="${inp}"></div>
+                        <button type="submit" class="${btn} w-full">${L('ഓഫർ ചേർക്കുക', 'Add offer')}</button>
+                    </form>
+                </section>
+
+                <section class="${card}">
+                    <h2 class="${h2}">${L('ഷോപ്പിംഗ് ലിസ്റ്റ്', 'Shopping list')}</h2>
+                    <form id="shopForm" onsubmit="addShop(event)" class="flex gap-2 mt-3">
+                        <input name="shName" required maxlength="50" placeholder="${L('സാധനം', 'Item')}" class="${inp}">
+                        <input name="shQty" maxlength="10" placeholder="${L('എണ്ണം', 'Qty')}" class="${inp} !w-20">
+                        <button type="submit" class="${btn}">+</button>
+                    </form>
+                    <div id="shopList" class="space-y-2 mt-3"></div>
+                    <div id="shopSummary" class="mt-3 text-xs text-slate-600"></div>
+                    <div class="mt-3 pt-3 border-t border-slate-100 flex items-end gap-2">
+                        <div class="flex-1"><label class="${lbl}">${L('വാങ്ങിയവയുടെ തുക (SAR)', 'Amount spent (SAR)')}</label>
+                            <input id="shopSpend" type="number" step="0.5" min="0" class="${inp}"></div>
+                        <button type="button" onclick="addShopToBudget()" class="${btn} text-xs">${L('ബജറ്റിൽ ചേർക്കുക', 'Add to budget')}</button>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1.5">${L('ടിക്ക് ചെയ്ത സാധനങ്ങൾ വാങ്ങിയതായി കണക്കാക്കി ലിസ്റ്റിൽ നിന്ന് നീക്കം ചെയ്യും.', 'Ticked items count as bought and are removed from the list.')}</p>
+                </section>
+                </div>
+
+                <div class="space-y-6">
+                <section class="${card}">
+                    <h2 class="${h2}">${L('വില താരതമ്യം', 'Price comparison')}</h2>
+                    <p class="text-xs text-slate-500 mb-3">${L('ഒരേ പേരിലുള്ള സാധനം വിവിധ കടകളിൽ; ഏറ്റവും കുറവ് പച്ച നിറത്തിൽ.', 'Same item name across stores; the cheapest is highlighted.')}</p>
+                    <input id="offerSearchInput" oninput="offerSearch = this.value; renderOffersData()" value="${escapeHtml(offerSearch)}" placeholder="${L('സാധനം / കട തിരയുക...', 'Search item or store...')}" class="${inp} mb-2">
+                    <label class="flex items-center gap-2 text-xs text-slate-500 mb-3">
+                        <input type="checkbox" ${showExpired ? 'checked' : ''} onchange="showExpired = this.checked; renderOffersData()" class="accent-emerald-600">
+                        ${L('കഴിഞ്ഞ ഓഫറുകളും കാണിക്കുക', 'Show expired offers')}</label>
+                    <div id="offersList" class="space-y-3"></div>
+                </section>
+
+                <section class="${card}">
+                    <h2 class="${h2}">${L('ഫുഡ് / റെസ്റ്റോറന്റ് ഡീലുകൾ', 'Food & restaurant deals')}</h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 my-3">${FOOD_LINKS.map(mkLink).join('')}</div>
+                    <form id="foodForm" onsubmit="addFood(event)" class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div><label class="${lbl}">${L('റെസ്റ്റോറന്റ് / ആപ്പ് *', 'Restaurant / app *')}</label>
+                                <input name="fdPlace" required maxlength="40" placeholder="Al Baik" class="${inp}"></div>
+                            <div><label class="${lbl}">${L('ഡീൽ *', 'Deal *')}</label>
+                                <input name="fdDeal" required maxlength="80" placeholder="${L('ഉദാ: 2 മീൽ ബോക്സ്', 'e.g. 2 meal box combo')}" class="${inp}"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div><label class="${lbl}">${L('വില (SAR)', 'Price (SAR)')}</label>
+                                <input name="fdPrice" type="number" step="0.05" min="0" class="${inp}"></div>
+                            <div><label class="${lbl}">${L('തീരുന്ന തീയതി', 'Ends on')}</label>
+                                <input name="fdUntil" type="date" class="${inp}"></div>
+                        </div>
+                        <button type="submit" class="${btn} w-full">${L('ഡീൽ ചേർക്കുക', 'Add deal')}</button>
+                    </form>
+                    <div id="foodList" class="space-y-2 mt-4"></div>
+                </section>
+                </div>
+                </div>`;
+            lucide.createIcons();
+        }
+
+        function renderOffersData() {
+            if (!document.getElementById('offersList')) return;
+            const today = todayStr();
+            const delBtn = (fn, id) => `<button onclick="${fn}('${id}')" title="${L('നീക്കം ചെയ്യുക', 'Delete')}" class="text-slate-300 hover:text-rose-500 px-1.5 text-base leading-none">×</button>`;
+            const groceries = appState.offers.filter(o => o.type !== 'food');
+            const foods = appState.offers.filter(o => o.type === 'food');
+
+            // ---- ending soon banner + tab badge ----
+            const soon = appState.offers.filter(o => { const d = daysLeft(o.until); return d !== null && d >= 0 && d <= 2; })
+                .sort((a, b) => a.until.localeCompare(b.until));
+            const badge = document.getElementById('offersBadge');
+            if (badge) { badge.textContent = soon.length; badge.classList.toggle('hidden', soon.length === 0); }
+            document.getElementById('offersSoon').innerHTML = soon.length ? `
+                <div class="p-3 rounded-xl border bg-amber-50 border-amber-200 text-amber-900 text-xs">
+                    <p class="font-bold mb-1">⏰ ${L(`${soon.length} ഓഫർ ഉടൻ തീരും`, `${soon.length} offer${soon.length > 1 ? 's' : ''} ending soon`)}</p>
+                    ${soon.slice(0, 6).map(o => `<p>• ${escapeHtml(o.item)} — ${escapeHtml(o.store)} ${untilBadge(o.until)}</p>`).join('')}
+                </div>` : '';
+
+            // ---- price comparison ----
+            const q = normTxt(offerSearch);
+            const groups = {};
+            groceries.filter(o => showExpired || offerActive(o))
+                .filter(o => !q || normTxt(o.item).includes(q) || normTxt(o.store).includes(q))
+                .forEach(o => { (groups[normTxt(o.item)] = groups[normTxt(o.item)] || []).push(o); });
+            const keys = Object.keys(groups).sort();
+            document.getElementById('offersList').innerHTML = keys.length ? keys.map(k => {
+                const rows = groups[k].slice().sort((a, b) => (offerActive(b) - offerActive(a)) || (a.price - b.price));
+                const activeRows = rows.filter(offerActive);
+                const cheapest = activeRows.length > 1 ? activeRows[0].id : null;
+                return `<div class="rounded-xl border border-slate-100 p-3 bg-slate-50/60">
+                    <p class="text-sm font-bold text-slate-800 mb-1.5">${escapeHtml(rows[0].item)}</p>
+                    ${rows.map(o => `
+                        <div class="flex items-center justify-between gap-2 py-1.5 px-2 rounded-lg ${o.id === cheapest ? 'bg-emerald-100/70' : ''} ${offerActive(o) ? '' : 'opacity-50'}">
+                            <div class="min-w-0">
+                                <p class="text-xs font-semibold text-slate-700 truncate">${escapeHtml(o.store)}${o.unit ? ' • ' + escapeHtml(o.unit) : ''}
+                                    ${o.id === cheapest ? `<span class="ml-1 text-[10px] font-bold text-emerald-700">★ ${L('ഏറ്റവും കുറവ്', 'Cheapest')}</span>` : ''}</p>
+                                <p class="text-[11px] text-slate-500 truncate">${untilBadge(o.until)} ${o.by ? '• ' + escapeHtml(o.by) : ''}</p>
+                            </div>
+                            <div class="flex items-center shrink-0">
+                                <div class="text-right">
+                                    <span class="text-sm font-bold text-slate-900">${fmtP(Number(o.price))} SAR</span>
+                                    ${o.normal ? `<span class="block text-[10px] text-slate-400 line-through">${fmtP(Number(o.normal))}</span>` : ''}
+                                </div>${delBtn('deleteOffer', o.id)}
+                            </div>
+                        </div>`).join('')}
+                </div>`;
+            }).join('') : `<p class="text-xs text-slate-400 text-center py-4">${L('ഓഫറുകൾ ഒന്നും ചേർത്തിട്ടില്ല.', 'No offers added yet.')}</p>`;
+
+            // ---- shopping list ----
+            const items = appState.shopping.slice().sort((a, b) => (!!a.done - !!b.done) || (a.ts || 0) - (b.ts || 0));
+            let estAll = 0, estDone = 0, unknown = 0;
+            const qtyNum = s => parseFloat(s) > 0 ? parseFloat(s) : 1;
+            document.getElementById('shopList').innerHTML = items.length ? items.map(it => {
+                const best = bestOfferFor(it.name);
+                const est = best ? best.price * qtyNum(it.qty) : 0;
+                if (!it.done) { if (best) estAll += est; else unknown++; } else if (best) estDone += est;
+                return `<div class="flex items-center gap-2 py-1.5 px-2 rounded-lg bg-slate-50 border border-slate-100">
+                    <input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleShop('${it.id}', this.checked)" class="accent-emerald-600 w-4 h-4 shrink-0">
+                    <div class="min-w-0 flex-1 ${it.done ? 'line-through text-slate-400' : ''}">
+                        <p class="text-xs font-semibold truncate">${escapeHtml(it.name)}${it.qty ? ' × ' + escapeHtml(it.qty) : ''}</p>
+                        ${best ? `<p class="text-[11px] text-emerald-700">${L('ഏറ്റവും കുറവ്', 'Best')}: ${fmtP(Number(best.price))} SAR @ ${escapeHtml(best.store)}</p>` : ''}
+                    </div>${delBtn('deleteShop', it.id)}</div>`;
+            }).join('') : `<p class="text-xs text-slate-400 text-center py-3">${L('ലിസ്റ്റ് ശൂന്യമാണ്.', 'Your list is empty.')}</p>`;
+            document.getElementById('shopSummary').innerHTML = items.length
+                ? `${L('ഏകദേശ ആകെ (ബാക്കിയുള്ളവ)', 'Estimated total (still to buy)')}: <strong>${fmtP(Math.round(estAll * 100) / 100)} SAR</strong>${unknown ? ` <span class="text-slate-400">(${L(`${unknown} സാധനത്തിന്റെ വില അറിയില്ല`, `${unknown} item${unknown > 1 ? 's' : ''} without a price`)})</span>` : ''}` : '';
+            const spend = document.getElementById('shopSpend');
+            if (spend && document.activeElement !== spend) spend.value = estDone > 0 ? (Math.round(estDone * 100) / 100) : '';
+
+            // ---- food deals ----
+            const fl = foods.filter(offerActive).sort((a, b) => (a.until || '9999').localeCompare(b.until || '9999') || (b.ts || 0) - (a.ts || 0));
+            document.getElementById('foodList').innerHTML = fl.length ? fl.map(o => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(o.store)}</p>
+                        <p class="text-xs text-slate-600 truncate">${escapeHtml(o.item)}</p>
+                        <p class="text-[11px] text-slate-500">${untilBadge(o.until)} ${o.by ? '• ' + escapeHtml(o.by) : ''}</p>
+                    </div>
+                    <div class="flex items-center shrink-0">
+                        ${o.price ? `<span class="text-sm font-bold text-slate-900">${fmtP(Number(o.price))} SAR</span>` : ''}${delBtn('deleteOffer', o.id)}
+                    </div></div>`).join('')
+                : `<p class="text-xs text-slate-400 text-center py-3">${L('ഡീലുകൾ ഒന്നും ചേർത്തിട്ടില്ല.', 'No deals added yet.')}</p>`;
+        }
+
+        // ---- offer / shopping / food actions (all writes go to Firebase) ----
+        function addOffer(e) {
+            e.preventDefault();
+            if (!requireRoom()) return;
+            const f = e.target;
+            const price = parseFloat(f.offPrice.value);
+            const normal = parseFloat(f.offNormal.value);
+            if (!f.offItem.value.trim() || !f.offStore.value.trim() || !(price >= 0)) return;
+            roomRef.child('offers').push({
+                type: 'grocery', item: f.offItem.value.trim(), store: f.offStore.value.trim(), price,
+                normal: normal > 0 ? normal : null, unit: f.offUnit.value.trim(), until: f.offUntil.value || '',
+                by: myName, ts: Date.now()
+            });
+            ['offItem', 'offPrice', 'offNormal', 'offUnit'].forEach(n => f[n].value = '');
+            f.offItem.focus();
+            showToast(L('ഓഫർ ചേർത്തു!', 'Offer added!'));
+        }
+        function addFood(e) {
+            e.preventDefault();
+            if (!requireRoom()) return;
+            const f = e.target;
+            const price = parseFloat(f.fdPrice.value);
+            roomRef.child('offers').push({
+                type: 'food', store: f.fdPlace.value.trim(), item: f.fdDeal.value.trim(),
+                price: price >= 0 ? price : null, until: f.fdUntil.value || '', by: myName, ts: Date.now()
+            });
+            ['fdPlace', 'fdDeal', 'fdPrice'].forEach(n => f[n].value = '');
+            showToast(L('ഡീൽ ചേർത്തു!', 'Deal added!'));
+        }
+        function deleteOffer(id) {
+            if (!requireRoom()) return;
+            roomRef.child('offers/' + id).remove();
+        }
+        function addShop(e) {
+            e.preventDefault();
+            if (!requireRoom()) return;
+            const f = e.target;
+            roomRef.child('shopping').push({ name: f.shName.value.trim(), qty: f.shQty.value.trim(), done: false, by: myName, ts: Date.now() });
+            f.shName.value = ''; f.shQty.value = '';
+            f.shName.focus();
+        }
+        function toggleShop(id, done) {
+            if (!requireRoom()) return;
+            roomRef.child('shopping/' + id + '/done').set(!!done);
+        }
+        function deleteShop(id) {
+            if (!requireRoom()) return;
+            roomRef.child('shopping/' + id).remove();
+        }
+        function addShopToBudget() {
+            if (!requireRoom()) return;
+            const amount = parseFloat(document.getElementById('shopSpend').value);
+            if (!(amount > 0)) { showToast(L('തുക നൽകുക', 'Enter the amount')); return; }
+            roomRef.child('expenses').push({ amount, category: 'food', note: L('ഷോപ്പിംഗ്', 'Shopping'), date: todayStr(), by: myName, ts: Date.now() });
+            appState.shopping.filter(i => i.done).forEach(i => roomRef.child('shopping/' + i.id).remove());
+            showToast(L(`${fmtP(amount)} SAR ബജറ്റിൽ ചേർത്തു!`, `${fmtP(amount)} SAR added to budget!`));
+        }
+
         function applyLang() {
             document.documentElement.lang = lang;
             const label = lang === 'en' ? 'മലയാളം' : 'EN';
@@ -576,6 +889,9 @@
             setCurrentMonthLabel();
             renderAll();
             renderTips();
+            buildOffersView();
+            renderOffersData();
+            showTab(currentTab);
             updateSyncChip();
             translateStatic();
             lucide.createIcons();
@@ -597,7 +913,9 @@
         let appState = {
             totalBudget: 1000,
             categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
-            expenses: []
+            expenses: [],
+            offers: [],
+            shopping: []
         };
 
         let isCategoryEditMode = false;
@@ -706,6 +1024,11 @@
             }
             knownIds = new Set(appState.expenses.map(e => e.id));
 
+            const of = v.offers || {};
+            appState.offers = Object.keys(of).map(k => ({ ...of[k], id: k }));
+            const sh = v.shopping || {};
+            appState.shopping = Object.keys(sh).map(k => ({ ...sh[k], id: k }));
+
             // Don't rebuild the category sliders while the user is dragging one
             const cc = document.getElementById('categoriesContainer');
             if (isCategoryEditMode && cc.contains(document.activeElement)) {
@@ -713,6 +1036,7 @@
             } else {
                 renderAll();
             }
+            renderOffersData();
         }
 
         function requireRoom() {
