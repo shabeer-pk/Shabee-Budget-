@@ -4,7 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#065f46">
-    <title>1,000 SAR പ്രതിമാസ ബജറ്റ് പ്ലാനർ</title>
+    <title>Shabee Budget</title>
+    <meta name="description" content="Shared monthly budget planner • ഷെയർഡ് ബജറ്റ് പ്ലാനർ">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Budget">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Shabee Budget">
+    <meta property="og:description" content="Shared monthly budget planner • ഷെയർഡ് ബജറ്റ് പ്ലാനർ">
+    <meta property="og:image" content="https://shabeer-pk.github.io/Shabee-Budget-/og.png">
+    <meta property="og:url" content="https://shabeer-pk.github.io/Shabee-Budget-/">
+    <meta name="twitter:card" content="summary_large_image">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Noto Sans Malayalam & Inter -->
@@ -424,6 +438,10 @@
         // =========================================================================
 
         const SESSION_KEY = 'sar_budget_shared_session_v2';
+
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+        }
 
         // ---------------- Language (മലയാളം / English) ----------------
         const LANG_KEY = 'sar_budget_lang_v1';
