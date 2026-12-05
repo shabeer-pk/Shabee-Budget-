@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#065f46">
+    <title>1,000 SAR പ്രതിമാസ ബജറ്റ് പ്ലാനർ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Malayalam & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Firebase (live sync) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Malayalam"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans Malayalam', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom scrollbar for smooth mobile feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .progress-transition {
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: white; }
+            .print-shadow-none { box-shadow: none !important; border: 1px solid #e2e8f0; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-24 md:pb-12">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-gradient-to-r from-emerald-800 via-teal-800 to-emerald-900 text-white sticky top-0 z-30 shadow-md">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="bg-emerald-500/20 p-2 rounded-xl border border-emerald-400/30">
+                    <i data-lucide="wallet" class="w-6 h-6 text-emerald-300"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-xl font-bold tracking-tight leading-tight">ബജറ്റ് പ്ലാനർ</h1>
+                    <p class="text-xs text-emerald-200/90" id="currentMonthDisplay">പ്രതിമാസ ചെലവ് നിയന്ത്രണം</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2 no-print">
+                <button onclick="openJoinModal()" title="റൂം / പേര് മാറ്റുക" class="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3 py-2 rounded-xl transition max-w-[150px] sm:max-w-none">
+                    <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                    <span id="syncLabel" class="truncate">റൂമിൽ ചേരുക</span>
+                </button>
+                <button onclick="exportCSV()" title="CSV ആയി ഡൗൺലോഡ് ചെയ്യുക" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 active:bg-white/25 text-white text-xs md:text-sm font-medium px-3 py-2 rounded-xl transition">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">റിപ്പോർട്ട്</span>
+                </button>
+                <button onclick="openResetModal()" title="പുതിയ മാസം തുടങ്ങുക" class="flex items-center gap-1.5 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-100 text-xs md:text-sm font-medium px-3 py-2 rounded-xl transition">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">റീസെറ്റ്</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Smart Alerts Banner Container -->
+    <div id="alertsContainer" class="max-w-5xl mx-auto px-4 mt-4 space-y-2"></div>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 mt-4 space-y-6">
+
+        <!-- 1. Overview Dashboard Cards -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+            <!-- Total Budget Card (Editable) -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 print-shadow-none relative group">
+                <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1.5">
+                    <span>ആകെ ബജറ്റ്</span>
+                    <button onclick="openBudgetEditModal()" class="no-print text-emerald-600 hover:bg-emerald-50 p-1 rounded-lg transition flex items-center gap-1" title="ബജറ്റ് മാറ്റുക">
+                        <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                        <span class="text-[11px]">മാറ്റുക</span>
+                    </button>
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-2xl md:text-3xl font-bold text-slate-800" id="totalBudgetVal">1,000</span>
+                    <span class="text-xs font-semibold text-slate-400">SAR</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">പ്രതിമാസ ലക്ഷ്യം</p>
+            </div>
+
+            <!-- Total Spent Card -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 print-shadow-none">
+                <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1.5">
+                    <span>ആകെ ചെലവ്</span>
+                    <span class="bg-amber-50 text-amber-600 p-1 rounded-lg">
+                        <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-2xl md:text-3xl font-bold text-slate-800" id="totalSpentVal">0</span>
+                    <span class="text-xs font-semibold text-slate-400">SAR</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1" id="spentPercentageText">0% ചെലവായി</p>
+            </div>
+
+            <!-- Remaining Balance Card -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 print-shadow-none" id="remainingCard">
+                <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1.5">
+                    <span>ബാക്കിയുള്ള തുക</span>
+                    <span class="bg-emerald-50 text-emerald-600 p-1 rounded-lg" id="remainingIconBox">
+                        <i data-lucide="piggy-bank" class="w-3.5 h-3.5"></i>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-2xl md:text-3xl font-bold text-emerald-600" id="remainingVal">1,000</span>
+                    <span class="text-xs font-semibold text-slate-400">SAR</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1" id="dailySafeText">ദിവസം ~33.3 SAR വീതം</p>
+            </div>
+
+            <!-- Weekly Safe Limit Card -->
+            <div class="bg-gradient-to-br from-teal-50 to-emerald-50 p-4 rounded-2xl shadow-sm border border-emerald-100 print-shadow-none">
+                <div class="flex items-center justify-between text-teal-800 text-xs font-medium mb-1.5">
+                    <span>ആഴ്ചയിലെ പരിധി</span>
+                    <span class="bg-white/80 text-teal-700 p-1 rounded-lg">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                    </span>
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-2xl md:text-3xl font-bold text-teal-900" id="weeklyLimitVal">250</span>
+                    <span class="text-xs font-semibold text-teal-700">SAR</span>
+                </div>
+                <p class="text-[11px] text-teal-700/80 mt-1">4 ആഴ്ചത്തേക്കുള്ള സുരക്ഷിത കണക്ക്</p>
+            </div>
+        </section>
+
+        <!-- Overall Visual Progress Bar -->
+        <section class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-100 print-shadow-none">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="font-semibold text-sm text-slate-700">മൊത്തം ബജറ്റ് വിനിയോഗം</span>
+                    <span id="overallStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">സുരക്ഷിതം</span>
+                </div>
+                <span class="text-xs font-medium text-slate-500">
+                    <strong class="text-slate-800" id="progressSpentText">0 SAR</strong> / <span id="progressTotalText">1000 SAR</span>
+                </span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden p-0.5">
+                <div id="overallProgressBar" class="h-full bg-emerald-500 rounded-full progress-transition" style="width: 0%"></div>
+            </div>
+        </section>
+
+        <!-- Two Column Layout for Desktop: Left (Add Expense + Categories), Right (History + Tips) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left Column (7 cols on lg) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- 2. Daily Expense Logger Form -->
+                <section class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 no-print">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-base md:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="bg-emerald-100 text-emerald-700 p-1.5 rounded-lg">
+                                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                            </span>
+                            ദൈനംദിന ചെലവ് രേഖപ്പെടുത്തുക
+                        </h2>
+                    </div>
+
+                    <!-- Quick Tap Presets -->
+                    <div class="mb-4">
+                        <p class="text-xs font-medium text-slate-500 mb-2">വേഗത്തിൽ ചേർക്കാൻ (Quick Add):</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="quickAddExpense(2, 'food', 'ചായ')" class="text-xs bg-slate-50 hover:bg-emerald-50 active:bg-emerald-100 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-3 py-2 rounded-xl font-medium transition flex items-center gap-1.5">
+                                <span>☕ ചായ</span>
+                                <span class="bg-white px-1.5 py-0.5 rounded text-[11px] font-bold text-emerald-700 shadow-xs">2 SAR</span>
+                            </button>
+                            <button type="button" onclick="quickAddExpense(1, 'food', 'കുപ്പിവെള്ളം')" class="text-xs bg-slate-50 hover:bg-emerald-50 active:bg-emerald-100 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-3 py-2 rounded-xl font-medium transition flex items-center gap-1.5">
+                                <span>💧 വെള്ളം</span>
+                                <span class="bg-white px-1.5 py-0.5 rounded text-[11px] font-bold text-emerald-700 shadow-xs">1 SAR</span>
+                            </button>
+                            <button type="button" onclick="quickAddExpense(15, 'food', 'ഉച്ചഭക്ഷണം')" class="text-xs bg-slate-50 hover:bg-emerald-50 active:bg-emerald-100 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-3 py-2 rounded-xl font-medium transition flex items-center gap-1.5">
+                                <span>🍛 ഉച്ചഭക്ഷണം</span>
+                                <span class="bg-white px-1.5 py-0.5 rounded text-[11px] font-bold text-emerald-700 shadow-xs">15 SAR</span>
+                            </button>
+                            <button type="button" onclick="quickAddExpense(30, 'transport', 'പെട്രോൾ')" class="text-xs bg-slate-50 hover:bg-emerald-50 active:bg-emerald-100 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-3 py-2 rounded-xl font-medium transition flex items-center gap-1.5">
+                                <span>⛽ പെട്രോൾ</span>
+                                <span class="bg-white px-1.5 py-0.5 rounded text-[11px] font-bold text-emerald-700 shadow-xs">30 SAR</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Manual Expense Form -->
+                    <form id="expenseForm" onsubmit="handleExpenseSubmit(event)" class="space-y-3.5">
+                        <input type="hidden" id="editExpenseId" value="">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="expAmount" class="block text-xs font-semibold text-slate-600 mb-1">തുക (SAR) *</label>
+                                <div class="relative">
+                                    <input type="number" id="expAmount" step="0.5" min="0.5" required placeholder="ഉദാ: 25" class="w-full pl-3 pr-12 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                                    <span class="absolute right-3 top-2.5 text-xs font-bold text-slate-400">SAR</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="expCategory" class="block text-xs font-semibold text-slate-600 mb-1">വിഭാഗം *</label>
+                                <select id="expCategory" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                                    <option value="food">ഭക്ഷണവും പലചരക്കും</option>
+                                    <option value="transport">യാത്രാ ചെലവുകൾ</option>
+                                    <option value="mobile">മൊബൈൽ & ഇന്റർനെറ്റ്</option>
+                                    <option value="personal">വ്യക്തിഗത ആവശ്യങ്ങൾ & കരുതൽ</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="expNote" class="block text-xs font-semibold text-slate-600 mb-1">വിവരണം (Note)</label>
+                                <input type="text" id="expNote" placeholder="ഉദാ: ലുലു പലചരക്ക്, റീചാർജ്..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            </div>
+                            <div>
+                                <label for="expDate" class="block text-xs font-semibold text-slate-600 mb-1">തീയതി</label>
+                                <input type="date" id="expDate" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 pt-1">
+                            <button type="submit" id="submitExpenseBtn" class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+                                <i data-lucide="check" class="w-4 h-4"></i>
+                                <span>ചെലവ് സേവ് ചെയ്യുക</span>
+                            </button>
+                            <button type="button" id="cancelEditBtn" onclick="cancelEdit()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-3 px-4 rounded-xl transition text-sm">
+                                റദ്ദാക്കുക
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- 3. Category-wise Budget Allocation & Tracking -->
+                <section class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 print-shadow-none">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-base md:text-lg font-bold text-slate-800 flex items-center gap-2">
+                                <span class="bg-teal-100 text-teal-700 p-1.5 rounded-lg">
+                                    <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                                </span>
+                                വിഭാഗം തിരിച്ചുള്ള ബജറ്റ്
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">ഓരോ വിഭാഗത്തിനും നിശ്ചയിച്ച തുകയും ചെലവും</p>
+                        </div>
+                        <button onclick="toggleCategoryEditMode()" id="editCatBtn" class="no-print text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                            <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+                            <span>പരിധി മാറ്റുക</span>
+                        </button>
+                    </div>
+
+                    <!-- Allocation warning if category sum != total budget -->
+                    <div id="allocationMismatchWarning" class="hidden mb-3 p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 flex items-center justify-between">
+                        <span id="allocationMismatchText">വിഭാഗങ്ങളുടെ ആകെ തുക ബജറ്റുമായി പൊരുത്തപ്പെടുന്നില്ല.</span>
+                        <button onclick="autoBalanceCategories()" class="underline font-bold ml-2 shrink-0">ക്രമീകരിക്കുക</button>
+                    </div>
+
+                    <!-- Categories List Container -->
+                    <div id="categoriesContainer" class="space-y-4"></div>
+                </section>
+
+            </div>
+
+            <!-- Right Column (5 cols on lg) -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- 4. Transaction History -->
+                <section class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 print-shadow-none">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h2 class="text-base md:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="bg-slate-100 text-slate-700 p-1.5 rounded-lg">
+                                <i data-lucide="list" class="w-5 h-5"></i>
+                            </span>
+                            ചെലവുകളുടെ പട്ടിക
+                        </h2>
+                        <select id="filterCategory" onchange="renderExpenses()" class="no-print text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="all">എല്ലാ വിഭാഗങ്ങളും</option>
+                            <option value="food">ഭക്ഷണവും പലചരക്കും</option>
+                            <option value="transport">യാത്രാ ചെലവുകൾ</option>
+                            <option value="mobile">മൊബൈൽ & ഇന്റർനെറ്റ്</option>
+                            <option value="personal">വ്യക്തിഗത ആവശ്യങ്ങൾ</option>
+                        </select>
+                    </div>
+
+                    <!-- Expense List -->
+                    <div id="expenseListContainer" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+                        <!-- Dynamically rendered -->
+                    </div>
+                </section>
+
+                <!-- 5. Built-in Malayalam Money-Saving Tips -->
+                <section class="bg-gradient-to-b from-emerald-900 to-teal-950 text-white p-5 rounded-2xl shadow-sm no-print">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-base font-bold flex items-center gap-2">
+                            <i data-lucide="lightbulb" class="w-5 h-5 text-amber-300"></i>
+                            ചെലവ് ചുരുക്കാനുള്ള നിർദ്ദേശങ്ങൾ
+                        </h2>
+                        <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded-full text-emerald-100">1,000 SAR ടിപ്സ്</span>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs leading-relaxed text-emerald-50/90">
+                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
+                            <p class="font-bold text-amber-300 mb-0.5">1. ആഴ്ചയിൽ 250 SAR നിയമം</p>
+                            <p>1,000 റിയാൽ ഒരുമിച്ച് ചെലവാക്കാതെ ആഴ്ചയിൽ പരമാവധി 250 SAR എന്ന പരിധിയിൽ ഒതുക്കാൻ ശ്രമിക്കുക.</p>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
+                            <p class="font-bold text-amber-300 mb-0.5">2. വെള്ളവും ചായയും കരുതുക</p>
+                            <p>പുറത്തുനിന്ന് ദിവസവും ചായയും കുപ്പിവെള്ളവും വാങ്ങുന്നത് ഒഴിവാക്കി താമസസ്ഥലത്ത് നിന്ന് വെള്ളം കരുതുക.</p>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
+                            <p class="font-bold text-amber-300 mb-0.5">3. സൂപ്പർമാർക്കറ്റ് ഓഫറുകൾ</p>
+                            <p>ലുലു (LuLu), പാണ്ഡ (Panda), ഒതൈം (Othaim) ഓഫറുകൾ അറിയാൻ <strong>ClicFlyer</strong> ആപ്പ് ഉപയോഗിക്കുക. ഹോം കുക്കിംഗ് ശീലമാക്കുക.</p>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
+                            <p class="font-bold text-amber-300 mb-0.5">4. കടം വാങ്ങൽ / BNPL ഒഴിവാക്കുക</p>
+                            <p>ഈ മാസം ക്രെഡിറ്റ് കാർഡുകളോ <strong>Tabby / Tamara</strong> പോലുള്ള പേയ്‌മെന്റ് ആപ്പുകളോ ഉപയോഗിക്കാതിരിക്കുക.</p>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs md:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMessage">ചെലവ് രേഖപ്പെടുത്തി!</span>
+    </div>
+
+    <!-- Modal: Edit Total Monthly Budget -->
+    <div id="budgetModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-slate-800">പ്രതിമാസ ബജറ്റ് മാറ്റുക</h3>
+                <button onclick="closeBudgetEditModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-3">ഈ മാസം ചെലവാക്കാൻ ഉദ്ദേശിക്കുന്ന ആകെ തുക നൽകുക (SAR):</p>
+            <input type="number" id="newTotalBudgetInput" min="100" step="50" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 mb-4">
+            <div class="flex gap-2">
+                <button onclick="closeBudgetEditModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">റദ്ദാക്കുക</button>
+                <button onclick="saveNewTotalBudget()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs">സേവ് ചെയ്യുക</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Confirm Reset Month -->
+    <div id="resetModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
+            <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-3">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-800 mb-1">പുതിയ മാസം തുടങ്ങണോ?</h3>
+            <p class="text-xs text-slate-500 leading-relaxed mb-4">ഇതുവരെ രേഖപ്പെടുത്തിയ എല്ലാ ചെലവുകളും (രണ്ടുപേരുടെയും) നീക്കം ചെയ്യപ്പെടും. ബജറ്റ് പരിധികൾ അതേപടി തുടരും.</p>
+            <div class="flex gap-2">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">വേണ്ട</button>
+                <button onclick="confirmResetMonth()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl text-xs">അതെ, റീസെറ്റ് ചെയ്യുക</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal: Join shared room -->
+    <div id="joinModal" class="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
+            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3">
+                <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-800 mb-1">ഷെയർഡ് ബജറ്റ് റൂം</h3>
+            <p class="text-xs text-slate-500 leading-relaxed mb-3">രണ്ടുപേരും ഒരേ റൂം കോഡ് നൽകിയാൽ ചെലവുകൾ ലൈവായി സിങ്ക് ആകും. കോഡ് രഹസ്യമായി സൂക്ഷിക്കുക.</p>
+            <div id="joinError" class="hidden mb-3 p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 leading-relaxed"></div>
+            <form onsubmit="handleJoinSubmit(event)" class="space-y-3">
+                <div>
+                    <label for="joinName" class="block text-xs font-semibold text-slate-600 mb-1">നിങ്ങളുടെ പേര്</label>
+                    <input type="text" id="joinName" maxlength="20" required placeholder="ഉദാ: ഷബീർ" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label for="joinRoom" class="block text-xs font-semibold text-slate-600 mb-1">റൂം കോഡ് (കുറഞ്ഞത് 8, ഇംഗ്ലീഷ്)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="joinRoom" maxlength="40" required autocapitalize="none" autocomplete="off" placeholder="ഉദാ: shabee-budget-2026" class="flex-1 min-w-0 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button type="button" onclick="generateRoomCode()" class="px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl">പുതിയത്</button>
+                    </div>
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" id="joinCancelBtn" onclick="closeJoinModal()" class="hidden flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">റദ്ദാക്കുക</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs">ചേരുക</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ================== Firebase config (SETUP.md നോക്കുക) ==================
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAFPxYQLzQK-MbXtchh3T0Oo0UrM0TAsO4",
+            authDomain: "shabee-budget.firebaseapp.com",
+            databaseURL: "https://shabee-budget-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "shabee-budget"
+        };
+        // =========================================================================
+
+        const SESSION_KEY = 'sar_budget_shared_session_v2';
+
+        const DEFAULT_CATEGORIES = {
+            food:      { id: 'food',      name: 'ഭക്ഷണവും പലചരക്കും',           limit: 550, icon: 'utensils',     color: 'emerald' },
+            transport: { id: 'transport', name: 'യാത്രാ ചെലവുകൾ',               limit: 200, icon: 'car',          color: 'blue' },
+            mobile:    { id: 'mobile',    name: 'മൊബൈൽ & ഇന്റർനെറ്റ്',          limit: 100, icon: 'smartphone',   color: 'purple' },
+            personal:  { id: 'personal',  name: 'വ്യക്തിഗത ആവശ്യങ്ങൾ & കരുതൽ',   limit: 150, icon: 'shield-check', color: 'amber' }
+        };
+
+        let appState = {
+            totalBudget: 1000,
+            categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+            expenses: []
+        };
+
+        let isCategoryEditMode = false;
+        let db = null, roomRef = null;
+        let myName = '', roomCode = '';
+        let knownIds = null;
+        let connected = false;
+        let connWatcherSet = false;
+
+        // --- Session (name + room code, stored only on this device) ---
+        function loadSession() {
+            try {
+                const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+                if (s && s.room && s.name) return s;
+            } catch (e) {}
+            return null;
+        }
+        function saveSession(room, name) {
+            try { localStorage.setItem(SESSION_KEY, JSON.stringify({ room, name })); } catch (e) {}
+        }
+
+        function isConfigured() {
+            return FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes('PASTE') &&
+                   !FIREBASE_CONFIG.databaseURL.includes('PASTE');
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            setTodayDate();
+            setCurrentMonthLabel();
+            renderAll();
+            updateSyncChip();
+            const s = loadSession();
+            if (s) {
+                startSync(s.room, s.name);
+            } else {
+                openJoinModal();
+            }
+            lucide.createIcons();
+        });
+
+        // --- Live sync ---
+        function startSync(room, name) {
+            if (!isConfigured()) {
+                openJoinModal();
+                showJoinError('Firebase കോൺഫിഗറേഷൻ ചേർത്തിട്ടില്ല. SETUP.md-ലെ സ്റ്റെപ്പുകൾ ചെയ്ത് index.html-ൽ FIREBASE_CONFIG പേസ്റ്റ് ചെയ്യുക.');
+                return false;
+            }
+            try {
+                if (typeof firebase === 'undefined') throw new Error('Firebase ലോഡ് ആയില്ല (ഇന്റർനെറ്റ് പരിശോധിക്കുക)');
+                if (roomRef) roomRef.off();
+                roomCode = room;
+                myName = name;
+                knownIds = null;
+                appState.expenses = [];
+                if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+                db = firebase.database();
+                if (!connWatcherSet) {
+                    connWatcherSet = true;
+                    db.ref('.info/connected').on('value', s => { connected = !!s.val(); updateSyncChip(); });
+                }
+                roomRef = db.ref('rooms/' + room);
+                roomRef.on('value', onRoomData, err => showToast('സിങ്ക് പിശക്: ' + err.message));
+                // New room → seed defaults (only if empty)
+                roomRef.transaction(cur => cur ? undefined : {
+                    totalBudget: 1000,
+                    categories: {
+                        food: { limit: DEFAULT_CATEGORIES.food.limit },
+                        transport: { limit: DEFAULT_CATEGORIES.transport.limit },
+                        mobile: { limit: DEFAULT_CATEGORIES.mobile.limit },
+                        personal: { limit: DEFAULT_CATEGORIES.personal.limit }
+                    }
+                });
+                updateSyncChip();
+                return true;
+            } catch (e) {
+                openJoinModal();
+                showJoinError('കണക്ട് ചെയ്യാൻ കഴിഞ്ഞില്ല: ' + e.message);
+                return false;
+            }
+        }
+
+        function onRoomData(snap) {
+            const v = snap.val();
+            if (!v) return;
+
+            appState.totalBudget = Number(v.totalBudget) || 1000;
+
+            const cats = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+            Object.keys(cats).forEach(k => {
+                if (v.categories && v.categories[k] && v.categories[k].limit != null) {
+                    cats[k].limit = Number(v.categories[k].limit);
+                }
+            });
+            appState.categories = cats;
+
+            const ex = v.expenses || {};
+            appState.expenses = Object.keys(ex).map(k => ({ ...ex[k], id: k }));
+
+            // Notify when the other person adds something
+            if (knownIds) {
+                appState.expenses.forEach(e => {
+                    if (!knownIds.has(e.id) && e.by && e.by !== myName) {
+                        showToast(`${e.by}: ${e.note} (${formatSAR(Number(e.amount))} SAR) ചേർത്തു`);
+                    }
+                });
+            }
+            knownIds = new Set(appState.expenses.map(e => e.id));
+
+            // Don't rebuild the category sliders while the user is dragging one
+            const cc = document.getElementById('categoriesContainer');
+            if (isCategoryEditMode && cc.contains(document.activeElement)) {
+                updateDashboard(); renderExpenses(); renderAlerts(); lucide.createIcons();
+            } else {
+                renderAll();
+            }
+        }
+
+        function requireRoom() {
+            if (!roomRef) {
+                showToast('ആദ്യം റൂമിൽ ചേരുക');
+                openJoinModal();
+                return false;
+            }
+            return true;
+        }
+
+        function updateSyncChip() {
+            const dot = document.getElementById('syncDot');
+            const label = document.getElementById('syncLabel');
+            if (!dot || !label) return;
+            if (!roomRef) {
+                dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                label.textContent = 'റൂമിൽ ചേരുക';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full ' + (connected ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse');
+                label.textContent = `${myName} • ${roomCode}${connected ? '' : ' (ഓഫ്‌ലൈൻ)'}`;
+            }
+        }
+
+        // --- Join modal ---
+        function openJoinModal() {
+            const s = loadSession();
+            document.getElementById('joinName').value = myName || (s && s.name) || '';
+            document.getElementById('joinRoom').value = roomCode || (s && s.room) || '';
+            document.getElementById('joinError').classList.add('hidden');
+            document.getElementById('joinCancelBtn').classList.toggle('hidden', !roomRef);
+            const m = document.getElementById('joinModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            lucide.createIcons();
+        }
+        function closeJoinModal() {
+            const m = document.getElementById('joinModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function showJoinError(msg) {
+            const el = document.getElementById('joinError');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+        function generateRoomCode() {
+            const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+            let out = '';
+            const arr = new Uint32Array(10);
+            crypto.getRandomValues(arr);
+            arr.forEach(n => out += chars[n % chars.length]);
+            document.getElementById('joinRoom').value = out;
+        }
+        function handleJoinSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('joinName').value.trim();
+            const room = document.getElementById('joinRoom').value.trim().toLowerCase();
+            if (!name) return showJoinError('നിങ്ങളുടെ പേര് നൽകുക.');
+            if (!/^[a-z0-9_-]{8,40}$/.test(room)) {
+                return showJoinError('റൂം കോഡ്: ഇംഗ്ലീഷ് അക്ഷരം/അക്കം/-/_ മാത്രം, കുറഞ്ഞത് 8 എണ്ണം.');
+            }
+            if (startSync(room, name)) {
+                saveSession(room, name);
+                closeJoinModal();
+                showToast('റൂമിൽ ചേർന്നു: ' + room);
+            }
+        }
+
+        function setTodayDate() {
+            const d = new Date();
+            const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+            document.getElementById('expDate').value = local;
+        }
+        function todayStr() {
+            const d = new Date();
+            return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+        }
+
+        function setCurrentMonthLabel() {
+            const monthsMl = ['ജനുവരി', 'ഫെബ്രുവരി', 'മാർച്ച്', 'ഏപ്രിൽ', 'മേയ്', 'ജൂൺ',
+                'ജൂലൈ', 'ഓഗസ്റ്റ്', 'സെപ്റ്റംബർ', 'ഒക്ടോബർ', 'നവംബർ', 'ഡിസംബർ'];
+            const now = new Date();
+            document.getElementById('currentMonthDisplay').textContent = `${monthsMl[now.getMonth()]} ${now.getFullYear()} • ഷെയർഡ് ബജറ്റ്`;
+        }
+
+        // --- Core Calculations & Rendering ---
+        function renderAll() {
+            updateDashboard();
+            renderCategories();
+            renderExpenses();
+            renderAlerts();
+            lucide.createIcons();
+        }
+
+        function getCategorySpent(catId) {
+            return appState.expenses.filter(e => e.category === catId).reduce((s, e) => s + Number(e.amount), 0);
+        }
+        function getTotalSpent() {
+            return appState.expenses.reduce((s, e) => s + Number(e.amount), 0);
+        }
+        function formatSAR(num) {
+            return Number.isInteger(num) ? num.toLocaleString('en-US') : num.toFixed(1);
+        }
+
+        function updateDashboard() {
+            const totalBudget = Number(appState.totalBudget);
+            const totalSpent = getTotalSpent();
+            const remaining = totalBudget - totalSpent;
+            const weeklyLimit = totalBudget / 4;
+            const percentUsed = totalBudget > 0 ? Math.min((totalSpent / totalBudget) * 100, 100) : 0;
+            const rawPercent = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
+
+            document.getElementById('totalBudgetVal').textContent = formatSAR(totalBudget);
+            document.getElementById('totalSpentVal').textContent = formatSAR(totalSpent);
+            document.getElementById('remainingVal').textContent = formatSAR(remaining);
+            document.getElementById('weeklyLimitVal').textContent = formatSAR(weeklyLimit);
+
+            document.getElementById('spentPercentageText').textContent = `${rawPercent.toFixed(0)}% ചെലവായി`;
+            document.getElementById('progressSpentText').textContent = `${formatSAR(totalSpent)} SAR`;
+            document.getElementById('progressTotalText').textContent = `${formatSAR(totalBudget)} SAR`;
+
+            const now = new Date();
+            const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+            const remainingDays = Math.max(daysInMonth - now.getDate() + 1, 1);
+            const dailySafe = remaining > 0 ? (remaining / remainingDays) : 0;
+            document.getElementById('dailySafeText').textContent = remaining >= 0
+                ? `ദിവസം ~${formatSAR(dailySafe)} SAR വീതം`
+                : 'ബജറ്റ് പരിധി കഴിഞ്ഞു!';
+
+            const progressBar = document.getElementById('overallProgressBar');
+            const statusBadge = document.getElementById('overallStatusBadge');
+            const remainingValEl = document.getElementById('remainingVal');
+            const remainingIconBox = document.getElementById('remainingIconBox');
+
+            progressBar.style.width = `${percentUsed}%`;
+
+            if (rawPercent >= 100) {
+                progressBar.className = 'h-full bg-rose-600 rounded-full progress-transition';
+                statusBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
+                statusBadge.textContent = 'പരിധി കഴിഞ്ഞു';
+                remainingValEl.className = 'text-2xl md:text-3xl font-bold text-rose-600';
+                remainingIconBox.className = 'bg-rose-50 text-rose-600 p-1 rounded-lg';
+            } else if (rawPercent >= 80) {
+                progressBar.className = 'h-full bg-amber-500 rounded-full progress-transition';
+                statusBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                statusBadge.textContent = 'ശ്രദ്ധിക്കുക (80%+)';
+                remainingValEl.className = 'text-2xl md:text-3xl font-bold text-amber-600';
+                remainingIconBox.className = 'bg-amber-50 text-amber-600 p-1 rounded-lg';
+            } else {
+                progressBar.className = 'h-full bg-emerald-500 rounded-full progress-transition';
+                statusBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                statusBadge.textContent = 'സുരക്ഷിതം';
+                remainingValEl.className = 'text-2xl md:text-3xl font-bold text-emerald-600';
+                remainingIconBox.className = 'bg-emerald-50 text-emerald-600 p-1 rounded-lg';
+            }
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categoriesContainer');
+            container.innerHTML = '';
+            let allocatedSum = 0;
+
+            Object.values(appState.categories).forEach(cat => {
+                allocatedSum += Number(cat.limit);
+                const spent = getCategorySpent(cat.id);
+                const catRemaining = cat.limit - spent;
+                const percent = cat.limit > 0 ? Math.min((spent / cat.limit) * 100, 100) : 0;
+                const rawPercent = cat.limit > 0 ? (spent / cat.limit) * 100 : 0;
+
+                let barColor = 'bg-emerald-500';
+                let badgeHtml = `<span class="text-[11px] text-slate-500">ബാക്കി: <strong class="text-slate-700">${formatSAR(catRemaining)} SAR</strong></span>`;
+
+                if (rawPercent >= 100) {
+                    barColor = 'bg-rose-500';
+                    badgeHtml = `<span class="text-[11px] font-semibold text-rose-600">പരിധി കവിഞ്ഞു (${formatSAR(Math.abs(catRemaining))} SAR അധികം)</span>`;
+                } else if (rawPercent >= 80) {
+                    barColor = 'bg-amber-500';
+                    badgeHtml = `<span class="text-[11px] font-semibold text-amber-700">ബാക്കി: ${formatSAR(catRemaining)} SAR (ശ്രദ്ധിക്കുക)</span>`;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'p-3.5 rounded-xl bg-slate-50/80 border border-slate-100';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-white shadow-xs flex items-center justify-center text-teal-700 border border-slate-100">
+                                <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs md:text-sm font-bold text-slate-800">${cat.name}</h3>
+                                ${badgeHtml}
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs md:text-sm font-bold text-slate-800">${formatSAR(spent)}</span>
+                            <span class="text-xs text-slate-400">/ ${formatSAR(cat.limit)} SAR</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200/70 rounded-full overflow-hidden">
+                        <div class="h-full ${barColor} rounded-full progress-transition" style="width: ${percent}%"></div>
+                    </div>
+                    ${isCategoryEditMode ? `
+                        <div class="cat-edit mt-3 pt-2.5 border-t border-slate-200/70 flex items-center gap-3">
+                            <input type="range" min="0" max="${appState.totalBudget}" step="10" value="${cat.limit}"
+                                oninput="this.closest('.cat-edit').querySelector('input[type=number]').value = this.value"
+                                onchange="updateCategoryLimit('${cat.id}', this.value)"
+                                class="flex-1 accent-teal-600 cursor-pointer">
+                            <div class="flex items-center gap-1">
+                                <input type="number" min="0" step="10" value="${cat.limit}"
+                                    onchange="updateCategoryLimit('${cat.id}', this.value)"
+                                    class="w-16 px-2 py-1 text-xs font-bold bg-white border border-slate-300 rounded-lg text-right">
+                                <span class="text-[11px] text-slate-500">SAR</span>
+                            </div>
+                        </div>
+                    ` : ''}
+                `;
+                container.appendChild(card);
+            });
+
+            const mismatchBanner = document.getElementById('allocationMismatchWarning');
+            if (allocatedSum !== Number(appState.totalBudget)) {
+                mismatchBanner.classList.remove('hidden');
+                document.getElementById('allocationMismatchText').textContent =
+                    `വിഭാഗങ്ങളുടെ ആകെ തുക (${allocatedSum} SAR) ബജറ്റുമായി (${appState.totalBudget} SAR) വ്യത്യാസമുണ്ട്.`;
+            } else {
+                mismatchBanner.classList.add('hidden');
+            }
+        }
+
+        function renderExpenses() {
+            const container = document.getElementById('expenseListContainer');
+            const filter = document.getElementById('filterCategory').value;
+
+            let filtered = [...appState.expenses];
+            if (filter !== 'all') filtered = filtered.filter(e => e.category === filter);
+            filtered.sort((a, b) => new Date(b.date) - new Date(a.date) || (b.ts || 0) - (a.ts || 0));
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 bg-slate-50/60 rounded-xl border border-dashed border-slate-200">
+                        <i data-lucide="receipt" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
+                        <p class="text-xs font-medium text-slate-500">ഇതുവരെ ചെലവുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">മുകളിലെ ഫോം ഉപയോഗിച്ച് ഇന്നത്തെ ചെലവ് ചേർക്കുക.</p>
+                    </div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = '';
+            filtered.forEach(exp => {
+                const cat = appState.categories[exp.category] || { name: 'മറ്റുള്ളവ', icon: 'tag' };
+                const formattedDate = formatDateMl(exp.date);
+                const by = exp.by ? ` • ${escapeHtml(exp.by)}` : '';
+
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-100 transition group';
+                item.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-white border border-slate-200/70 flex items-center justify-center text-emerald-700 shrink-0">
+                            <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs md:text-sm font-bold text-slate-800 truncate">${escapeHtml(exp.note || cat.name)}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${cat.name} • ${formattedDate}${by}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 ml-2">
+                        <span class="text-xs md:text-sm font-bold text-slate-900 bg-white px-2.5 py-1 rounded-lg border border-slate-200/60">
+                            -${formatSAR(Number(exp.amount))} SAR
+                        </span>
+                        <div class="flex items-center gap-1 no-print">
+                            <button onclick="editExpense('${exp.id}')" title="തിരുത്തുക" class="p-1.5 text-slate-400 hover:text-teal-600 hover:bg-white rounded-lg transition">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteExpense('${exp.id}')" title="നീക്കം ചെയ്യുക" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>`;
+                container.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        function renderAlerts() {
+            const container = document.getElementById('alertsContainer');
+            container.innerHTML = '';
+            const alerts = [];
+            const totalSpent = getTotalSpent();
+
+            if (totalSpent > appState.totalBudget) {
+                alerts.push({ type: 'danger', text: `മുന്നറിയിപ്പ്: നിങ്ങളുടെ ആകെ മാസ ബജറ്റായ ${appState.totalBudget} SAR പരിധി കഴിഞ്ഞിരിക്കുന്നു!` });
+            }
+            Object.values(appState.categories).forEach(cat => {
+                const spent = getCategorySpent(cat.id);
+                if (cat.limit > 0) {
+                    const ratio = spent / cat.limit;
+                    if (ratio >= 1) {
+                        alerts.push({ type: 'danger', text: `'${cat.name}' വിഭാഗത്തിനായി മാറ്റിവെച്ച ${cat.limit} SAR പൂർണ്ണമായും ചെലവായി.` });
+                    } else if (ratio >= 0.8) {
+                        alerts.push({ type: 'warning', text: `ശ്രദ്ധിക്കുക: '${cat.name}' ബജറ്റിന്റെ 80 ശതമാനത്തിലധികം ചെലവായിക്കഴിഞ്ഞു.` });
+                    }
+                }
+            });
+
+            alerts.forEach(alert => {
+                const isDanger = alert.type === 'danger';
+                const div = document.createElement('div');
+                div.className = `p-3 rounded-xl border text-xs font-medium flex items-center gap-2.5 ${isDanger ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`;
+                div.innerHTML = `
+                    <i data-lucide="${isDanger ? 'alert-circle' : 'alert-triangle'}" class="w-4 h-4 shrink-0 ${isDanger ? 'text-rose-600' : 'text-amber-600'}"></i>
+                    <span>${alert.text}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        // --- Expense CRUD (all writes go to Firebase; the live listener re-renders) ---
+        function handleExpenseSubmit(e) {
+            e.preventDefault();
+            if (!requireRoom()) return;
+            const amount = parseFloat(document.getElementById('expAmount').value);
+            const category = document.getElementById('expCategory').value;
+            const note = document.getElementById('expNote').value.trim();
+            const date = document.getElementById('expDate').value;
+            const editId = document.getElementById('editExpenseId').value;
+
+            if (!amount || amount <= 0) return;
+            const finalNote = note || appState.categories[category].name;
+
+            if (editId) {
+                roomRef.child('expenses/' + editId).update({ amount, category, note: finalNote, date });
+                showToast('ചെലവ് വിവരങ്ങൾ പുതുക്കി!');
+                cancelEdit();
+            } else {
+                roomRef.child('expenses').push({ amount, category, note: finalNote, date, by: myName, ts: Date.now() });
+                showToast(`${formatSAR(amount)} SAR ചെലവ് രേഖപ്പെടുത്തി!`);
+                document.getElementById('expAmount').value = '';
+                document.getElementById('expNote').value = '';
+            }
+        }
+
+        function quickAddExpense(amount, category, note) {
+            if (!requireRoom()) return;
+            roomRef.child('expenses').push({ amount, category, note, date: todayStr(), by: myName, ts: Date.now() });
+            showToast(`${note} (${amount} SAR) ചേർത്തു!`);
+        }
+
+        function editExpense(id) {
+            const exp = appState.expenses.find(e => e.id === id);
+            if (!exp) return;
+            document.getElementById('editExpenseId').value = exp.id;
+            document.getElementById('expAmount').value = exp.amount;
+            document.getElementById('expCategory').value = exp.category;
+            document.getElementById('expNote').value = exp.note;
+            document.getElementById('expDate').value = exp.date;
+
+            document.getElementById('submitExpenseBtn').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>മാറ്റങ്ങൾ സേവ് ചെയ്യുക</span>`;
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            document.getElementById('expenseForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            lucide.createIcons();
+        }
+
+        function cancelEdit() {
+            document.getElementById('editExpenseId').value = '';
+            document.getElementById('expAmount').value = '';
+            document.getElementById('expNote').value = '';
+            setTodayDate();
+            document.getElementById('submitExpenseBtn').innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>ചെലവ് സേവ് ചെയ്യുക</span>`;
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+            lucide.createIcons();
+        }
+
+        function deleteExpense(id) {
+            if (!requireRoom()) return;
+            roomRef.child('expenses/' + id).remove();
+            showToast('ചെലവ് നീക്കം ചെയ്തു.');
+        }
+
+        // --- Budget & Category Adjustments ---
+        function toggleCategoryEditMode() {
+            isCategoryEditMode = !isCategoryEditMode;
+            const btn = document.getElementById('editCatBtn');
+            if (isCategoryEditMode) {
+                btn.className = 'no-print text-xs font-semibold text-white bg-teal-600 px-3 py-1.5 rounded-xl transition flex items-center gap-1';
+                btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i><span>പൂർത്തിയായി</span>`;
+            } else {
+                btn.className = 'no-print text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-xl transition flex items-center gap-1';
+                btn.innerHTML = `<i data-lucide="sliders" class="w-3.5 h-3.5"></i><span>പരിധി മാറ്റുക</span>`;
+            }
+            renderCategories();
+            lucide.createIcons();
+        }
+
+        function updateCategoryLimit(catId, newVal) {
+            if (!requireRoom()) return;
+            const val = Math.max(0, Number(newVal) || 0);
+            if (appState.categories[catId]) {
+                roomRef.child(`categories/${catId}/limit`).set(val);
+            }
+        }
+
+        function applyBudget(total) {
+            if (!requireRoom()) return;
+            // Proportional split 55% / 20% / 10% / 15%
+            const food = Math.round(total * 0.55);
+            const transport = Math.round(total * 0.20);
+            const mobile = Math.round(total * 0.10);
+            const personal = total - (food + transport + mobile);
+            roomRef.update({
+                totalBudget: total,
+                'categories/food/limit': food,
+                'categories/transport/limit': transport,
+                'categories/mobile/limit': mobile,
+                'categories/personal/limit': personal
+            });
+        }
+
+        function autoBalanceCategories() {
+            applyBudget(Number(appState.totalBudget));
+            showToast('വിഭാഗങ്ങളുടെ ബജറ്റ് ക്രമീകരിച്ചു!');
+        }
+
+        // --- Modals ---
+        function openBudgetEditModal() {
+            document.getElementById('newTotalBudgetInput').value = appState.totalBudget;
+            const modal = document.getElementById('budgetModal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function closeBudgetEditModal() {
+            const modal = document.getElementById('budgetModal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+        function saveNewTotalBudget() {
+            const val = parseFloat(document.getElementById('newTotalBudgetInput').value);
+            if (val && val >= 50) {
+                applyBudget(val);
+                closeBudgetEditModal();
+                showToast(`ആകെ ബജറ്റ് ${formatSAR(val)} SAR ആയി മാറ്റി!`);
+            }
+        }
+        function openResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function closeResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+        function confirmResetMonth() {
+            if (!requireRoom()) return;
+            roomRef.child('expenses').remove();
+            closeResetModal();
+            showToast('പുതിയ മാസത്തേക്കുള്ള കണക്കുകൾ തുടങ്ങി!');
+        }
+
+        // --- Export & Helpers ---
+        function exportCSV() {
+            if (appState.expenses.length === 0) {
+                showToast('ഡൗൺലോഡ് ചെയ്യാൻ ചെലവുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.');
+                return;
+            }
+            let csv = "﻿";
+            csv += "തീയതി (Date),വിഭാഗം (Category),വിവരണം (Note),ചേർത്തത് (By),തുക (SAR)\n";
+            [...appState.expenses]
+                .sort((a, b) => new Date(a.date) - new Date(b.date) || (a.ts || 0) - (b.ts || 0))
+                .forEach(exp => {
+                    const catName = appState.categories[exp.category]?.name || exp.category;
+                    const q = s => `"${String(s || '').replace(/"/g, '""')}"`;
+                    csv += `${exp.date},${q(catName)},${q(exp.note)},${q(exp.by)},${exp.amount}\n`;
+                });
+            csv += `\nആകെ ബജറ്റ്,,,,${appState.totalBudget}\n`;
+            csv += `ആകെ ചെലവ്,,,,${getTotalSpent()}\n`;
+            csv += `ബാക്കിയുള്ള തുക,,,,${appState.totalBudget - getTotalSpent()}\n`;
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `SAR_Budget_Report_${todayStr()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('ബജറ്റ് റിപ്പോർട്ട് (CSV) ഡൗൺലോഡ് ചെയ്തു!');
+        }
+
+        function formatDateMl(dateStr) {
+            if (!dateStr) return '';
+            if (dateStr === todayStr()) return 'ഇന്ന്';
+            const parts = dateStr.split('-');
+            return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4'), 2800);
+        }
+    </script>
+</body>
+</html>
