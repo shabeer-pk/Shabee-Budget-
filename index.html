@@ -82,6 +82,7 @@
             </div>
             
             <div class="flex items-center gap-2 no-print">
+                <button onclick="toggleLang()" id="langBtn" title="Language" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-2 rounded-xl transition">EN</button>
                 <button onclick="openJoinModal()" title="റൂം / പേര് മാറ്റുക" class="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3 py-2 rounded-xl transition max-w-[150px] sm:max-w-none">
                     <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
                     <span id="syncLabel" class="truncate">റൂമിൽ ചേരുക</span>
@@ -205,19 +206,19 @@
                     <div class="mb-4">
                         <p class="text-xs font-medium text-slate-500 mb-2">വേഗത്തിൽ ചേർക്കാൻ (Quick Add):</p>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="quickAddExpense(2, 'food', 'ചായ')" class="text-xs bg-slate-50 hover:bg-emerald-50 active:bg-emerald-100 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-3 py-2 rounded-xl font-medium transition flex items-center gap-1.5">
+                            <button type="button" onclick="quickAddExpense(2, 'food', 'tea')" class="text-xs bg-slate-50 hover:bg-emerald-50 active:bg-emerald-100 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-3 py-2 rounded-xl font-medium transition flex items-center gap-1.5">
                                 <span>☕ ചായ</span>
                                 <span class="bg-white px-1.5 py-0.5 rounded text-[11px] font-bold text-emerald-700 shadow-xs">2 SAR</span>
                             </button>
-                            <button type="button" onclick="quickAddExpense(1, 'food', 'കുപ്പിവെള്ളം')" class="text-xs bg-slate-50 hover:bg-emerald-50 active:bg-emerald-100 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-3 py-2 rounded-xl font-medium transition flex items-center gap-1.5">
+                            <button type="button" onclick="quickAddExpense(1, 'food', 'water')" class="text-xs bg-slate-50 hover:bg-emerald-50 active:bg-emerald-100 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-3 py-2 rounded-xl font-medium transition flex items-center gap-1.5">
                                 <span>💧 വെള്ളം</span>
                                 <span class="bg-white px-1.5 py-0.5 rounded text-[11px] font-bold text-emerald-700 shadow-xs">1 SAR</span>
                             </button>
-                            <button type="button" onclick="quickAddExpense(15, 'food', 'ഉച്ചഭക്ഷണം')" class="text-xs bg-slate-50 hover:bg-emerald-50 active:bg-emerald-100 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-3 py-2 rounded-xl font-medium transition flex items-center gap-1.5">
+                            <button type="button" onclick="quickAddExpense(15, 'food', 'lunch')" class="text-xs bg-slate-50 hover:bg-emerald-50 active:bg-emerald-100 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-3 py-2 rounded-xl font-medium transition flex items-center gap-1.5">
                                 <span>🍛 ഉച്ചഭക്ഷണം</span>
                                 <span class="bg-white px-1.5 py-0.5 rounded text-[11px] font-bold text-emerald-700 shadow-xs">15 SAR</span>
                             </button>
-                            <button type="button" onclick="quickAddExpense(30, 'transport', 'പെട്രോൾ')" class="text-xs bg-slate-50 hover:bg-emerald-50 active:bg-emerald-100 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-3 py-2 rounded-xl font-medium transition flex items-center gap-1.5">
+                            <button type="button" onclick="quickAddExpense(30, 'transport', 'petrol')" class="text-xs bg-slate-50 hover:bg-emerald-50 active:bg-emerald-100 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-3 py-2 rounded-xl font-medium transition flex items-center gap-1.5">
                                 <span>⛽ പെട്രോൾ</span>
                                 <span class="bg-white px-1.5 py-0.5 rounded text-[11px] font-bold text-emerald-700 shadow-xs">30 SAR</span>
                             </button>
@@ -336,24 +337,7 @@
                         <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded-full text-emerald-100">1,000 SAR ടിപ്സ്</span>
                     </div>
 
-                    <div class="space-y-2.5 text-xs leading-relaxed text-emerald-50/90">
-                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
-                            <p class="font-bold text-amber-300 mb-0.5">1. ആഴ്ചയിൽ 250 SAR നിയമം</p>
-                            <p>1,000 റിയാൽ ഒരുമിച്ച് ചെലവാക്കാതെ ആഴ്ചയിൽ പരമാവധി 250 SAR എന്ന പരിധിയിൽ ഒതുക്കാൻ ശ്രമിക്കുക.</p>
-                        </div>
-                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
-                            <p class="font-bold text-amber-300 mb-0.5">2. വെള്ളവും ചായയും കരുതുക</p>
-                            <p>പുറത്തുനിന്ന് ദിവസവും ചായയും കുപ്പിവെള്ളവും വാങ്ങുന്നത് ഒഴിവാക്കി താമസസ്ഥലത്ത് നിന്ന് വെള്ളം കരുതുക.</p>
-                        </div>
-                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
-                            <p class="font-bold text-amber-300 mb-0.5">3. സൂപ്പർമാർക്കറ്റ് ഓഫറുകൾ</p>
-                            <p>ലുലു (LuLu), പാണ്ഡ (Panda), ഒതൈം (Othaim) ഓഫറുകൾ അറിയാൻ <strong>ClicFlyer</strong> ആപ്പ് ഉപയോഗിക്കുക. ഹോം കുക്കിംഗ് ശീലമാക്കുക.</p>
-                        </div>
-                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
-                            <p class="font-bold text-amber-300 mb-0.5">4. കടം വാങ്ങൽ / BNPL ഒഴിവാക്കുക</p>
-                            <p>ഈ മാസം ക്രെഡിറ്റ് കാർഡുകളോ <strong>Tabby / Tamara</strong> പോലുള്ള പേയ്‌മെന്റ് ആപ്പുകളോ ഉപയോഗിക്കാതിരിക്കുക.</p>
-                        </div>
-                    </div>
+                    <div id="tipsContainer" class="space-y-2.5 text-xs leading-relaxed text-emerald-50/90"></div>
                 </section>
 
             </div>
@@ -406,7 +390,7 @@
             <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3">
                 <i data-lucide="users" class="w-5 h-5"></i>
             </div>
-            <h3 class="text-base font-bold text-slate-800 mb-1">ഷെയർഡ് ബജറ്റ് റൂം</h3>
+            <div class="flex items-start justify-between gap-2"><h3 class="text-base font-bold text-slate-800 mb-1">ഷെയർഡ് ബജറ്റ് റൂം</h3><button type="button" onclick="toggleLang()" id="joinLangBtn" class="text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-lg">EN</button></div>
             <p class="text-xs text-slate-500 leading-relaxed mb-3">രണ്ടുപേരും ഒരേ റൂം കോഡ് നൽകിയാൽ ചെലവുകൾ ലൈവായി സിങ്ക് ആകും. കോഡ് രഹസ്യമായി സൂക്ഷിക്കുക.</p>
             <div id="joinError" class="hidden mb-3 p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 leading-relaxed"></div>
             <form onsubmit="handleJoinSubmit(event)" class="space-y-3">
@@ -441,11 +425,155 @@
 
         const SESSION_KEY = 'sar_budget_shared_session_v2';
 
+        // ---------------- Language (മലയാളം / English) ----------------
+        const LANG_KEY = 'sar_budget_lang_v1';
+        let lang = 'ml';
+        try { lang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ml'; } catch (e) {}
+        function L(ml, en) { return lang === 'en' ? en : ml; }
+        function catName(c) { return lang === 'en' ? (c.nameEn || c.name) : c.name; }
+
+        const QUICK_NOTES = {
+            tea: ['ചായ', 'Tea'], water: ['കുപ്പിവെള്ളം', 'Bottled water'],
+            lunch: ['ഉച്ചഭക്ഷണം', 'Lunch'], petrol: ['പെട്രോൾ', 'Petrol']
+        };
+
+        const I18N_EN = {
+            'ബജറ്റ് പ്ലാനർ': 'Budget Planner',
+            'റിപ്പോർട്ട്': 'Report',
+            'റീസെറ്റ്': 'Reset',
+            'ആകെ ബജറ്റ്': 'Total budget',
+            'മാറ്റുക': 'Edit',
+            'പ്രതിമാസ ലക്ഷ്യം': 'Monthly target',
+            'ആകെ ചെലവ്': 'Total spent',
+            'ബാക്കിയുള്ള തുക': 'Remaining',
+            'ആഴ്ചയിലെ പരിധി': 'Weekly limit',
+            '4 ആഴ്ചത്തേക്കുള്ള സുരക്ഷിത കണക്ക്': 'Safe amount for each of 4 weeks',
+            'മൊത്തം ബജറ്റ് വിനിയോഗം': 'Overall budget usage',
+            'ദൈനംദിന ചെലവ് രേഖപ്പെടുത്തുക': 'Log daily expense',
+            'വേഗത്തിൽ ചേർക്കാൻ (Quick Add):': 'Quick add:',
+            '☕ ചായ': '☕ Tea', '💧 വെള്ളം': '💧 Water', '🍛 ഉച്ചഭക്ഷണം': '🍛 Lunch', '⛽ പെട്രോൾ': '⛽ Petrol',
+            'തുക (SAR) *': 'Amount (SAR) *',
+            'വിഭാഗം *': 'Category *',
+            'ഭക്ഷണവും പലചരക്കും': 'Food & groceries',
+            'യാത്രാ ചെലവുകൾ': 'Transport',
+            'മൊബൈൽ & ഇന്റർനെറ്റ്': 'Mobile & internet',
+            'വ്യക്തിഗത ആവശ്യങ്ങൾ & കരുതൽ': 'Personal needs & reserve',
+            'വ്യക്തിഗത ആവശ്യങ്ങൾ': 'Personal needs',
+            'വിവരണം (Note)': 'Note',
+            'തീയതി': 'Date',
+            'ചെലവ് സേവ് ചെയ്യുക': 'Save expense',
+            'റദ്ദാക്കുക': 'Cancel',
+            'വിഭാഗം തിരിച്ചുള്ള ബജറ്റ്': 'Budget by category',
+            'ഓരോ വിഭാഗത്തിനും നിശ്ചയിച്ച തുകയും ചെലവും': 'Allocated amount and spending for each category',
+            'പരിധി മാറ്റുക': 'Edit limits',
+            'വിഭാഗങ്ങളുടെ ആകെ തുക ബജറ്റുമായി പൊരുത്തപ്പെടുന്നില്ല.': 'Category total does not match the budget.',
+            'ക്രമീകരിക്കുക': 'Auto-fix',
+            'ചെലവുകളുടെ പട്ടിക': 'Expenses',
+            'എല്ലാ വിഭാഗങ്ങളും': 'All categories',
+            'ചെലവ് ചുരുക്കാനുള്ള നിർദ്ദേശങ്ങൾ': 'Money-saving tips',
+            '1,000 SAR ടിപ്സ്': '1,000 SAR tips',
+            'പ്രതിമാസ ബജറ്റ് മാറ്റുക': 'Change monthly budget',
+            'ഈ മാസം ചെലവാക്കാൻ ഉദ്ദേശിക്കുന്ന ആകെ തുക നൽകുക (SAR):': 'Enter the total amount you plan to spend this month (SAR):',
+            'സേവ് ചെയ്യുക': 'Save',
+            'പുതിയ മാസം തുടങ്ങണോ?': 'Start a new month?',
+            'ഇതുവരെ രേഖപ്പെടുത്തിയ എല്ലാ ചെലവുകളും (രണ്ടുപേരുടെയും) നീക്കം ചെയ്യപ്പെടും. ബജറ്റ് പരിധികൾ അതേപടി തുടരും.': 'All expenses recorded so far (by both of you) will be removed. Budget limits stay as they are.',
+            'വേണ്ട': 'No',
+            'അതെ, റീസെറ്റ് ചെയ്യുക': 'Yes, reset',
+            'ഷെയർഡ് ബജറ്റ് റൂം': 'Shared budget room',
+            'രണ്ടുപേരും ഒരേ റൂം കോഡ് നൽകിയാൽ ചെലവുകൾ ലൈവായി സിങ്ക് ആകും. കോഡ് രഹസ്യമായി സൂക്ഷിക്കുക.': 'If both of you enter the same room code, expenses sync live. Keep the code private.',
+            'നിങ്ങളുടെ പേര്': 'Your name',
+            'റൂം കോഡ് (കുറഞ്ഞത് 8, ഇംഗ്ലീഷ്)': 'Room code (min. 8 characters, English)',
+            'പുതിയത്': 'New',
+            'ചേരുക': 'Join'
+        };
+        const I18N_ATTR_EN = {
+            'റൂം / പേര് മാറ്റുക': 'Change room / name',
+            'CSV ആയി ഡൗൺലോഡ് ചെയ്യുക': 'Download CSV',
+            'പുതിയ മാസം തുടങ്ങുക': 'Start a new month',
+            'ബജറ്റ് മാറ്റുക': 'Edit budget',
+            'ഉദാ: 25': 'e.g. 25',
+            'ഉദാ: ലുലു പലചരക്ക്, റീചാർജ്...': 'e.g. LuLu groceries, recharge...',
+            'ഉദാ: ഷബീർ': 'e.g. Shabeer',
+            'ഉദാ: shabee-budget-2026': 'e.g. shabee-budget-2026'
+        };
+        const textOrig = new WeakMap();
+
+        function translateStatic() {
+            const skip = ['expenseListContainer', 'categoriesContainer', 'alertsContainer', 'tipsContainer', 'toast'];
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            const nodes = [];
+            let n;
+            while ((n = walker.nextNode())) nodes.push(n);
+            nodes.forEach(node => {
+                const par = node.parentElement;
+                if (!par || par.closest('script,style')) return;
+                if (skip.some(id => par.closest('#' + id))) return;
+                let o = textOrig.get(node);
+                if (!o) {
+                    const raw = node.nodeValue, key = raw.trim();
+                    if (!I18N_EN[key]) return;
+                    o = { raw, key };
+                    textOrig.set(node, o);
+                }
+                node.nodeValue = lang === 'en' ? o.raw.replace(o.key, I18N_EN[o.key]) : o.raw;
+            });
+            document.querySelectorAll('[placeholder],[title]').forEach(el => {
+                ['placeholder', 'title'].forEach(a => {
+                    const dk = 'ml' + a;
+                    if (!el.hasAttribute(a) && !el.dataset[dk]) return;
+                    if (el.dataset[dk] === undefined) {
+                        const v = el.getAttribute(a);
+                        if (!I18N_ATTR_EN[v]) return;
+                        el.dataset[dk] = v;
+                    }
+                    el.setAttribute(a, lang === 'en' ? I18N_ATTR_EN[el.dataset[dk]] : el.dataset[dk]);
+                });
+            });
+        }
+
+        function renderTips() {
+            const tips = [
+                [L('1. ആഴ്ചയിൽ 250 SAR നിയമം', '1. The 250 SAR weekly rule'),
+                 L('1,000 റിയാൽ ഒരുമിച്ച് ചെലവാക്കാതെ ആഴ്ചയിൽ പരമാവധി 250 SAR എന്ന പരിധിയിൽ ഒതുക്കാൻ ശ്രമിക്കുക.',
+                   "Don't spend the whole 1,000 SAR at once. Try to stay within 250 SAR per week.")],
+                [L('2. വെള്ളവും ചായയും കരുതുക', '2. Carry your own water and tea'),
+                 L('പുറത്തുനിന്ന് ദിവസവും ചായയും കുപ്പിവെള്ളവും വാങ്ങുന്നത് ഒഴിവാക്കി താമസസ്ഥലത്ത് നിന്ന് വെള്ളം കരുതുക.',
+                   'Avoid buying tea and bottled water outside every day. Carry water from where you stay.')],
+                [L('3. സൂപ്പർമാർക്കറ്റ് ഓഫറുകൾ', '3. Supermarket offers'),
+                 L('ലുലു (LuLu), പാണ്ഡ (Panda), ഒതൈം (Othaim) ഓഫറുകൾ അറിയാൻ <strong>ClicFlyer</strong> ആപ്പ് ഉപയോഗിക്കുക. ഹോം കുക്കിംഗ് ശീലമാക്കുക.',
+                   'Use the <strong>ClicFlyer</strong> app to see LuLu, Panda and Othaim offers. Make home cooking a habit.')],
+                [L('4. കടം വാങ്ങൽ / BNPL ഒഴിവാക്കുക', '4. Avoid borrowing / BNPL'),
+                 L('ഈ മാസം ക്രെഡിറ്റ് കാർഡുകളോ <strong>Tabby / Tamara</strong> പോലുള്ള പേയ്‌മെന്റ് ആപ്പുകളോ ഉപയോഗിക്കാതിരിക്കുക.',
+                   'This month, avoid credit cards and payment apps like <strong>Tabby / Tamara</strong>.')]
+            ];
+            document.getElementById('tipsContainer').innerHTML = tips.map(t =>
+                `<div class="bg-white/10 p-3 rounded-xl border border-white/10"><p class="font-bold text-amber-300 mb-0.5">${t[0]}</p><p>${t[1]}</p></div>`
+            ).join('');
+        }
+
+        function applyLang() {
+            document.documentElement.lang = lang;
+            const label = lang === 'en' ? 'മലയാളം' : 'EN';
+            ['langBtn', 'joinLangBtn'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = label; });
+            setCurrentMonthLabel();
+            renderAll();
+            renderTips();
+            updateSyncChip();
+            translateStatic();
+            lucide.createIcons();
+        }
+
+        function toggleLang() {
+            lang = lang === 'en' ? 'ml' : 'en';
+            try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+            applyLang();
+        }
+
         const DEFAULT_CATEGORIES = {
-            food:      { id: 'food',      name: 'ഭക്ഷണവും പലചരക്കും',           limit: 550, icon: 'utensils',     color: 'emerald' },
-            transport: { id: 'transport', name: 'യാത്രാ ചെലവുകൾ',               limit: 200, icon: 'car',          color: 'blue' },
-            mobile:    { id: 'mobile',    name: 'മൊബൈൽ & ഇന്റർനെറ്റ്',          limit: 100, icon: 'smartphone',   color: 'purple' },
-            personal:  { id: 'personal',  name: 'വ്യക്തിഗത ആവശ്യങ്ങൾ & കരുതൽ',   limit: 150, icon: 'shield-check', color: 'amber' }
+            food:      { id: 'food',      name: 'ഭക്ഷണവും പലചരക്കും', nameEn: 'Food & groceries',           limit: 550, icon: 'utensils',     color: 'emerald' },
+            transport: { id: 'transport', name: 'യാത്രാ ചെലവുകൾ', nameEn: 'Transport',               limit: 200, icon: 'car',          color: 'blue' },
+            mobile:    { id: 'mobile',    name: 'മൊബൈൽ & ഇന്റർനെറ്റ്', nameEn: 'Mobile & internet',          limit: 100, icon: 'smartphone',   color: 'purple' },
+            personal:  { id: 'personal',  name: 'വ്യക്തിഗത ആവശ്യങ്ങൾ & കരുതൽ', nameEn: 'Personal needs & reserve',   limit: 150, icon: 'shield-check', color: 'amber' }
         };
 
         let appState = {
@@ -482,8 +610,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             setTodayDate();
             setCurrentMonthLabel();
-            renderAll();
-            updateSyncChip();
+            applyLang();
             const s = loadSession();
             if (s) {
                 startSync(s.room, s.name);
@@ -497,11 +624,11 @@
         function startSync(room, name) {
             if (!isConfigured()) {
                 openJoinModal();
-                showJoinError('Firebase കോൺഫിഗറേഷൻ ചേർത്തിട്ടില്ല. SETUP.md-ലെ സ്റ്റെപ്പുകൾ ചെയ്ത് index.html-ൽ FIREBASE_CONFIG പേസ്റ്റ് ചെയ്യുക.');
+                showJoinError(L('Firebase കോൺഫിഗറേഷൻ ചേർത്തിട്ടില്ല. SETUP.md-ലെ സ്റ്റെപ്പുകൾ ചെയ്ത് index.html-ൽ FIREBASE_CONFIG പേസ്റ്റ് ചെയ്യുക.', 'Firebase is not configured. Follow SETUP.md and paste FIREBASE_CONFIG into index.html.'));
                 return false;
             }
             try {
-                if (typeof firebase === 'undefined') throw new Error('Firebase ലോഡ് ആയില്ല (ഇന്റർനെറ്റ് പരിശോധിക്കുക)');
+                if (typeof firebase === 'undefined') throw new Error(L('Firebase ലോഡ് ആയില്ല (ഇന്റർനെറ്റ് പരിശോധിക്കുക)', 'Firebase failed to load (check your internet)'));
                 if (roomRef) roomRef.off();
                 roomCode = room;
                 myName = name;
@@ -514,7 +641,7 @@
                     db.ref('.info/connected').on('value', s => { connected = !!s.val(); updateSyncChip(); });
                 }
                 roomRef = db.ref('rooms/' + room);
-                roomRef.on('value', onRoomData, err => showToast('സിങ്ക് പിശക്: ' + err.message));
+                roomRef.on('value', onRoomData, err => showToast(L('സിങ്ക് പിശക്: ', 'Sync error: ') + err.message));
                 // New room → seed defaults (only if empty)
                 roomRef.transaction(cur => cur ? undefined : {
                     totalBudget: 1000,
@@ -529,7 +656,7 @@
                 return true;
             } catch (e) {
                 openJoinModal();
-                showJoinError('കണക്ട് ചെയ്യാൻ കഴിഞ്ഞില്ല: ' + e.message);
+                showJoinError(L('കണക്ട് ചെയ്യാൻ കഴിഞ്ഞില്ല: ', 'Could not connect: ') + e.message);
                 return false;
             }
         }
@@ -555,7 +682,7 @@
             if (knownIds) {
                 appState.expenses.forEach(e => {
                     if (!knownIds.has(e.id) && e.by && e.by !== myName) {
-                        showToast(`${e.by}: ${e.note} (${formatSAR(Number(e.amount))} SAR) ചേർത്തു`);
+                        showToast(`${e.by}: ${e.note} (${formatSAR(Number(e.amount))} SAR) ${L('ചേർത്തു', 'added')}`);
                     }
                 });
             }
@@ -572,7 +699,7 @@
 
         function requireRoom() {
             if (!roomRef) {
-                showToast('ആദ്യം റൂമിൽ ചേരുക');
+                showToast(L('ആദ്യം റൂമിൽ ചേരുക', 'Join a room first'));
                 openJoinModal();
                 return false;
             }
@@ -585,10 +712,10 @@
             if (!dot || !label) return;
             if (!roomRef) {
                 dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-                label.textContent = 'റൂമിൽ ചേരുക';
+                label.textContent = L('റൂമിൽ ചേരുക', 'Join room');
             } else {
                 dot.className = 'w-2 h-2 rounded-full ' + (connected ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse');
-                label.textContent = `${myName} • ${roomCode}${connected ? '' : ' (ഓഫ്‌ലൈൻ)'}`;
+                label.textContent = `${myName} • ${roomCode}${connected ? '' : L(' (ഓഫ്‌ലൈൻ)', ' (offline)')}`;
             }
         }
 
@@ -624,14 +751,14 @@
             e.preventDefault();
             const name = document.getElementById('joinName').value.trim();
             const room = document.getElementById('joinRoom').value.trim().toLowerCase();
-            if (!name) return showJoinError('നിങ്ങളുടെ പേര് നൽകുക.');
+            if (!name) return showJoinError(L('നിങ്ങളുടെ പേര് നൽകുക.', 'Enter your name.'));
             if (!/^[a-z0-9_-]{8,40}$/.test(room)) {
-                return showJoinError('റൂം കോഡ്: ഇംഗ്ലീഷ് അക്ഷരം/അക്കം/-/_ മാത്രം, കുറഞ്ഞത് 8 എണ്ണം.');
+                return showJoinError(L('റൂം കോഡ്: ഇംഗ്ലീഷ് അക്ഷരം/അക്കം/-/_ മാത്രം, കുറഞ്ഞത് 8 എണ്ണം.', 'Room code: English letters, digits, - or _ only, at least 8 characters.'));
             }
             if (startSync(room, name)) {
                 saveSession(room, name);
                 closeJoinModal();
-                showToast('റൂമിൽ ചേർന്നു: ' + room);
+                showToast(L('റൂമിൽ ചേർന്നു: ', 'Joined room: ') + room);
             }
         }
 
@@ -646,10 +773,11 @@
         }
 
         function setCurrentMonthLabel() {
-            const monthsMl = ['ജനുവരി', 'ഫെബ്രുവരി', 'മാർച്ച്', 'ഏപ്രിൽ', 'മേയ്', 'ജൂൺ',
-                'ജൂലൈ', 'ഓഗസ്റ്റ്', 'സെപ്റ്റംബർ', 'ഒക്ടോബർ', 'നവംബർ', 'ഡിസംബർ'];
+            const monthsMl = lang === 'en'
+                ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+                : ['ജനുവരി', 'ഫെബ്രുവരി', 'മാർച്ച്', 'ഏപ്രിൽ', 'മേയ്', 'ജൂൺ', 'ജൂലൈ', 'ഓഗസ്റ്റ്', 'സെപ്റ്റംബർ', 'ഒക്ടോബർ', 'നവംബർ', 'ഡിസംബർ'];
             const now = new Date();
-            document.getElementById('currentMonthDisplay').textContent = `${monthsMl[now.getMonth()]} ${now.getFullYear()} • ഷെയർഡ് ബജറ്റ്`;
+            document.getElementById('currentMonthDisplay').textContent = `${monthsMl[now.getMonth()]} ${now.getFullYear()} • ${L('ഷെയർഡ് ബജറ്റ്', 'Shared budget')}`;
         }
 
         // --- Core Calculations & Rendering ---
@@ -684,7 +812,7 @@
             document.getElementById('remainingVal').textContent = formatSAR(remaining);
             document.getElementById('weeklyLimitVal').textContent = formatSAR(weeklyLimit);
 
-            document.getElementById('spentPercentageText').textContent = `${rawPercent.toFixed(0)}% ചെലവായി`;
+            document.getElementById('spentPercentageText').textContent = `${rawPercent.toFixed(0)}% ${L('ചെലവായി', 'spent')}`;
             document.getElementById('progressSpentText').textContent = `${formatSAR(totalSpent)} SAR`;
             document.getElementById('progressTotalText').textContent = `${formatSAR(totalBudget)} SAR`;
 
@@ -693,8 +821,8 @@
             const remainingDays = Math.max(daysInMonth - now.getDate() + 1, 1);
             const dailySafe = remaining > 0 ? (remaining / remainingDays) : 0;
             document.getElementById('dailySafeText').textContent = remaining >= 0
-                ? `ദിവസം ~${formatSAR(dailySafe)} SAR വീതം`
-                : 'ബജറ്റ് പരിധി കഴിഞ്ഞു!';
+                ? L(`ദിവസം ~${formatSAR(dailySafe)} SAR വീതം`, `~${formatSAR(dailySafe)} SAR per day`)
+                : L('ബജറ്റ് പരിധി കഴിഞ്ഞു!', 'Budget limit exceeded!');
 
             const progressBar = document.getElementById('overallProgressBar');
             const statusBadge = document.getElementById('overallStatusBadge');
@@ -706,19 +834,19 @@
             if (rawPercent >= 100) {
                 progressBar.className = 'h-full bg-rose-600 rounded-full progress-transition';
                 statusBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
-                statusBadge.textContent = 'പരിധി കഴിഞ്ഞു';
+                statusBadge.textContent = L('പരിധി കഴിഞ്ഞു', 'Over limit');
                 remainingValEl.className = 'text-2xl md:text-3xl font-bold text-rose-600';
                 remainingIconBox.className = 'bg-rose-50 text-rose-600 p-1 rounded-lg';
             } else if (rawPercent >= 80) {
                 progressBar.className = 'h-full bg-amber-500 rounded-full progress-transition';
                 statusBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
-                statusBadge.textContent = 'ശ്രദ്ധിക്കുക (80%+)';
+                statusBadge.textContent = L('ശ്രദ്ധിക്കുക (80%+)', 'Careful (80%+)');
                 remainingValEl.className = 'text-2xl md:text-3xl font-bold text-amber-600';
                 remainingIconBox.className = 'bg-amber-50 text-amber-600 p-1 rounded-lg';
             } else {
                 progressBar.className = 'h-full bg-emerald-500 rounded-full progress-transition';
                 statusBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
-                statusBadge.textContent = 'സുരക്ഷിതം';
+                statusBadge.textContent = L('സുരക്ഷിതം', 'Safe');
                 remainingValEl.className = 'text-2xl md:text-3xl font-bold text-emerald-600';
                 remainingIconBox.className = 'bg-emerald-50 text-emerald-600 p-1 rounded-lg';
             }
@@ -737,14 +865,14 @@
                 const rawPercent = cat.limit > 0 ? (spent / cat.limit) * 100 : 0;
 
                 let barColor = 'bg-emerald-500';
-                let badgeHtml = `<span class="text-[11px] text-slate-500">ബാക്കി: <strong class="text-slate-700">${formatSAR(catRemaining)} SAR</strong></span>`;
+                let badgeHtml = `<span class="text-[11px] text-slate-500">${L('ബാക്കി', 'Left')}: <strong class="text-slate-700">${formatSAR(catRemaining)} SAR</strong></span>`;
 
                 if (rawPercent >= 100) {
                     barColor = 'bg-rose-500';
-                    badgeHtml = `<span class="text-[11px] font-semibold text-rose-600">പരിധി കവിഞ്ഞു (${formatSAR(Math.abs(catRemaining))} SAR അധികം)</span>`;
+                    badgeHtml = `<span class="text-[11px] font-semibold text-rose-600">${L(`പരിധി കവിഞ്ഞു (${formatSAR(Math.abs(catRemaining))} SAR അധികം)`, `Over limit (${formatSAR(Math.abs(catRemaining))} SAR over)`)}</span>`;
                 } else if (rawPercent >= 80) {
                     barColor = 'bg-amber-500';
-                    badgeHtml = `<span class="text-[11px] font-semibold text-amber-700">ബാക്കി: ${formatSAR(catRemaining)} SAR (ശ്രദ്ധിക്കുക)</span>`;
+                    badgeHtml = `<span class="text-[11px] font-semibold text-amber-700">${L(`ബാക്കി: ${formatSAR(catRemaining)} SAR (ശ്രദ്ധിക്കുക)`, `Left: ${formatSAR(catRemaining)} SAR (careful)`)}</span>`;
                 }
 
                 const card = document.createElement('div');
@@ -756,7 +884,7 @@
                                 <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
                             </div>
                             <div>
-                                <h3 class="text-xs md:text-sm font-bold text-slate-800">${cat.name}</h3>
+                                <h3 class="text-xs md:text-sm font-bold text-slate-800">${catName(cat)}</h3>
                                 ${badgeHtml}
                             </div>
                         </div>
@@ -790,7 +918,7 @@
             if (allocatedSum !== Number(appState.totalBudget)) {
                 mismatchBanner.classList.remove('hidden');
                 document.getElementById('allocationMismatchText').textContent =
-                    `വിഭാഗങ്ങളുടെ ആകെ തുക (${allocatedSum} SAR) ബജറ്റുമായി (${appState.totalBudget} SAR) വ്യത്യാസമുണ്ട്.`;
+                    L(`വിഭാഗങ്ങളുടെ ആകെ തുക (${allocatedSum} SAR) ബജറ്റുമായി (${appState.totalBudget} SAR) വ്യത്യാസമുണ്ട്.`, `Category total (${allocatedSum} SAR) differs from the budget (${appState.totalBudget} SAR).`);
             } else {
                 mismatchBanner.classList.add('hidden');
             }
@@ -808,8 +936,8 @@
                 container.innerHTML = `
                     <div class="text-center py-8 px-4 bg-slate-50/60 rounded-xl border border-dashed border-slate-200">
                         <i data-lucide="receipt" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
-                        <p class="text-xs font-medium text-slate-500">ഇതുവരെ ചെലവുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">മുകളിലെ ഫോം ഉപയോഗിച്ച് ഇന്നത്തെ ചെലവ് ചേർക്കുക.</p>
+                        <p class="text-xs font-medium text-slate-500">${L('ഇതുവരെ ചെലവുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.', 'No expenses recorded yet.')}</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">${L('മുകളിലെ ഫോം ഉപയോഗിച്ച് ഇന്നത്തെ ചെലവ് ചേർക്കുക.', "Use the form above to add today's expense.")}</p>
                     </div>`;
                 lucide.createIcons();
                 return;
@@ -817,7 +945,7 @@
 
             container.innerHTML = '';
             filtered.forEach(exp => {
-                const cat = appState.categories[exp.category] || { name: 'മറ്റുള്ളവ', icon: 'tag' };
+                const cat = appState.categories[exp.category] || { name: 'മറ്റുള്ളവ', nameEn: 'Other', icon: 'tag' };
                 const formattedDate = formatDateMl(exp.date);
                 const by = exp.by ? ` • ${escapeHtml(exp.by)}` : '';
 
@@ -829,8 +957,8 @@
                             <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-xs md:text-sm font-bold text-slate-800 truncate">${escapeHtml(exp.note || cat.name)}</p>
-                            <p class="text-[11px] text-slate-500 truncate">${cat.name} • ${formattedDate}${by}</p>
+                            <p class="text-xs md:text-sm font-bold text-slate-800 truncate">${escapeHtml(exp.note || catName(cat))}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${catName(cat)} • ${formattedDate}${by}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0 ml-2">
@@ -838,10 +966,10 @@
                             -${formatSAR(Number(exp.amount))} SAR
                         </span>
                         <div class="flex items-center gap-1 no-print">
-                            <button onclick="editExpense('${exp.id}')" title="തിരുത്തുക" class="p-1.5 text-slate-400 hover:text-teal-600 hover:bg-white rounded-lg transition">
+                            <button onclick="editExpense('${exp.id}')" title="${L('തിരുത്തുക', 'Edit')}" class="p-1.5 text-slate-400 hover:text-teal-600 hover:bg-white rounded-lg transition">
                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                             </button>
-                            <button onclick="deleteExpense('${exp.id}')" title="നീക്കം ചെയ്യുക" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg transition">
+                            <button onclick="deleteExpense('${exp.id}')" title="${L('നീക്കം ചെയ്യുക', 'Delete')}" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg transition">
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
@@ -858,16 +986,16 @@
             const totalSpent = getTotalSpent();
 
             if (totalSpent > appState.totalBudget) {
-                alerts.push({ type: 'danger', text: `മുന്നറിയിപ്പ്: നിങ്ങളുടെ ആകെ മാസ ബജറ്റായ ${appState.totalBudget} SAR പരിധി കഴിഞ്ഞിരിക്കുന്നു!` });
+                alerts.push({ type: 'danger', text: L(`മുന്നറിയിപ്പ്: നിങ്ങളുടെ ആകെ മാസ ബജറ്റായ ${appState.totalBudget} SAR പരിധി കഴിഞ്ഞിരിക്കുന്നു!`, `Warning: you have gone over your total monthly budget of ${appState.totalBudget} SAR!`) });
             }
             Object.values(appState.categories).forEach(cat => {
                 const spent = getCategorySpent(cat.id);
                 if (cat.limit > 0) {
                     const ratio = spent / cat.limit;
                     if (ratio >= 1) {
-                        alerts.push({ type: 'danger', text: `'${cat.name}' വിഭാഗത്തിനായി മാറ്റിവെച്ച ${cat.limit} SAR പൂർണ്ണമായും ചെലവായി.` });
+                        alerts.push({ type: 'danger', text: L(`'${cat.name}' വിഭാഗത്തിനായി മാറ്റിവെച്ച ${cat.limit} SAR പൂർണ്ണമായും ചെലവായി.`, `The ${cat.limit} SAR set aside for '${catName(cat)}' is fully spent.`) });
                     } else if (ratio >= 0.8) {
-                        alerts.push({ type: 'warning', text: `ശ്രദ്ധിക്കുക: '${cat.name}' ബജറ്റിന്റെ 80 ശതമാനത്തിലധികം ചെലവായിക്കഴിഞ്ഞു.` });
+                        alerts.push({ type: 'warning', text: L(`ശ്രദ്ധിക്കുക: '${cat.name}' ബജറ്റിന്റെ 80 ശതമാനത്തിലധികം ചെലവായിക്കഴിഞ്ഞു.`, `Careful: over 80% of the '${catName(cat)}' budget is spent.`) });
                     }
                 }
             });
@@ -894,24 +1022,25 @@
             const editId = document.getElementById('editExpenseId').value;
 
             if (!amount || amount <= 0) return;
-            const finalNote = note || appState.categories[category].name;
+            const finalNote = note || catName(appState.categories[category]);
 
             if (editId) {
                 roomRef.child('expenses/' + editId).update({ amount, category, note: finalNote, date });
-                showToast('ചെലവ് വിവരങ്ങൾ പുതുക്കി!');
+                showToast(L('ചെലവ് വിവരങ്ങൾ പുതുക്കി!', 'Expense updated!'));
                 cancelEdit();
             } else {
                 roomRef.child('expenses').push({ amount, category, note: finalNote, date, by: myName, ts: Date.now() });
-                showToast(`${formatSAR(amount)} SAR ചെലവ് രേഖപ്പെടുത്തി!`);
+                showToast(L(`${formatSAR(amount)} SAR ചെലവ് രേഖപ്പെടുത്തി!`, `${formatSAR(amount)} SAR expense saved!`));
                 document.getElementById('expAmount').value = '';
                 document.getElementById('expNote').value = '';
             }
         }
 
-        function quickAddExpense(amount, category, note) {
+        function quickAddExpense(amount, category, key) {
             if (!requireRoom()) return;
+            const note = L(QUICK_NOTES[key][0], QUICK_NOTES[key][1]);
             roomRef.child('expenses').push({ amount, category, note, date: todayStr(), by: myName, ts: Date.now() });
-            showToast(`${note} (${amount} SAR) ചേർത്തു!`);
+            showToast(L(`${note} (${amount} SAR) ചേർത്തു!`, `${note} (${amount} SAR) added!`));
         }
 
         function editExpense(id) {
@@ -923,7 +1052,7 @@
             document.getElementById('expNote').value = exp.note;
             document.getElementById('expDate').value = exp.date;
 
-            document.getElementById('submitExpenseBtn').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>മാറ്റങ്ങൾ സേവ് ചെയ്യുക</span>`;
+            document.getElementById('submitExpenseBtn').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>${L('മാറ്റങ്ങൾ സേവ് ചെയ്യുക', 'Save changes')}</span>`;
             document.getElementById('cancelEditBtn').classList.remove('hidden');
             document.getElementById('expenseForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
             lucide.createIcons();
@@ -934,7 +1063,7 @@
             document.getElementById('expAmount').value = '';
             document.getElementById('expNote').value = '';
             setTodayDate();
-            document.getElementById('submitExpenseBtn').innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>ചെലവ് സേവ് ചെയ്യുക</span>`;
+            document.getElementById('submitExpenseBtn').innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>${L('ചെലവ് സേവ് ചെയ്യുക', 'Save expense')}</span>`;
             document.getElementById('cancelEditBtn').classList.add('hidden');
             lucide.createIcons();
         }
@@ -942,7 +1071,7 @@
         function deleteExpense(id) {
             if (!requireRoom()) return;
             roomRef.child('expenses/' + id).remove();
-            showToast('ചെലവ് നീക്കം ചെയ്തു.');
+            showToast(L('ചെലവ് നീക്കം ചെയ്തു.', 'Expense deleted.'));
         }
 
         // --- Budget & Category Adjustments ---
@@ -951,10 +1080,10 @@
             const btn = document.getElementById('editCatBtn');
             if (isCategoryEditMode) {
                 btn.className = 'no-print text-xs font-semibold text-white bg-teal-600 px-3 py-1.5 rounded-xl transition flex items-center gap-1';
-                btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i><span>പൂർത്തിയായി</span>`;
+                btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i><span>${L('പൂർത്തിയായി', 'Done')}</span>`;
             } else {
                 btn.className = 'no-print text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-xl transition flex items-center gap-1';
-                btn.innerHTML = `<i data-lucide="sliders" class="w-3.5 h-3.5"></i><span>പരിധി മാറ്റുക</span>`;
+                btn.innerHTML = `<i data-lucide="sliders" class="w-3.5 h-3.5"></i><span>${L('പരിധി മാറ്റുക', 'Edit limits')}</span>`;
             }
             renderCategories();
             lucide.createIcons();
@@ -986,7 +1115,7 @@
 
         function autoBalanceCategories() {
             applyBudget(Number(appState.totalBudget));
-            showToast('വിഭാഗങ്ങളുടെ ബജറ്റ് ക്രമീകരിച്ചു!');
+            showToast(L('വിഭാഗങ്ങളുടെ ബജറ്റ് ക്രമീകരിച്ചു!', 'Category budgets balanced!'));
         }
 
         // --- Modals ---
@@ -1004,7 +1133,7 @@
             if (val && val >= 50) {
                 applyBudget(val);
                 closeBudgetEditModal();
-                showToast(`ആകെ ബജറ്റ് ${formatSAR(val)} SAR ആയി മാറ്റി!`);
+                showToast(L(`ആകെ ബജറ്റ് ${formatSAR(val)} SAR ആയി മാറ്റി!`, `Total budget changed to ${formatSAR(val)} SAR!`));
             }
         }
         function openResetModal() {
@@ -1019,13 +1148,13 @@
             if (!requireRoom()) return;
             roomRef.child('expenses').remove();
             closeResetModal();
-            showToast('പുതിയ മാസത്തേക്കുള്ള കണക്കുകൾ തുടങ്ങി!');
+            showToast(L('പുതിയ മാസത്തേക്കുള്ള കണക്കുകൾ തുടങ്ങി!', 'New month started!'));
         }
 
         // --- Export & Helpers ---
         function exportCSV() {
             if (appState.expenses.length === 0) {
-                showToast('ഡൗൺലോഡ് ചെയ്യാൻ ചെലവുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.');
+                showToast(L('ഡൗൺലോഡ് ചെയ്യാൻ ചെലവുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.', 'No expenses to download yet.'));
                 return;
             }
             let csv = "﻿";
@@ -1033,13 +1162,13 @@
             [...appState.expenses]
                 .sort((a, b) => new Date(a.date) - new Date(b.date) || (a.ts || 0) - (b.ts || 0))
                 .forEach(exp => {
-                    const catName = appState.categories[exp.category]?.name || exp.category;
+                    const catName = (appState.categories[exp.category] ? catName(appState.categories[exp.category]) : exp.category);
                     const q = s => `"${String(s || '').replace(/"/g, '""')}"`;
                     csv += `${exp.date},${q(catName)},${q(exp.note)},${q(exp.by)},${exp.amount}\n`;
                 });
-            csv += `\nആകെ ബജറ്റ്,,,,${appState.totalBudget}\n`;
-            csv += `ആകെ ചെലവ്,,,,${getTotalSpent()}\n`;
-            csv += `ബാക്കിയുള്ള തുക,,,,${appState.totalBudget - getTotalSpent()}\n`;
+            csv += `\n${L('ആകെ ബജറ്റ്', 'Total budget')},,,,${appState.totalBudget}\n`;
+            csv += `${L('ആകെ ചെലവ്', 'Total spent')},,,,${getTotalSpent()}\n`;
+            csv += `${L('ബാക്കിയുള്ള തുക', 'Remaining')},,,,${appState.totalBudget - getTotalSpent()}\n`;
 
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
@@ -1049,12 +1178,12 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            showToast('ബജറ്റ് റിപ്പോർട്ട് (CSV) ഡൗൺലോഡ് ചെയ്തു!');
+            showToast(L('ബജറ്റ് റിപ്പോർട്ട് (CSV) ഡൗൺലോഡ് ചെയ്തു!', 'Budget report (CSV) downloaded!'));
         }
 
         function formatDateMl(dateStr) {
             if (!dateStr) return '';
-            if (dateStr === todayStr()) return 'ഇന്ന്';
+            if (dateStr === todayStr()) return L('ഇന്ന്', 'Today');
             const parts = dateStr.split('-');
             return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr;
         }
