@@ -1,0 +1,12 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && auth.token.email_verified == true && (root.child('rooms/'+$room+'/members/'+auth.token.email.toLowerCase().replace('.',',').replace('.',',').replace('.',',').replace('.',',').replace('.',',').replace('.',',')).exists() || !root.child('rooms/'+$room+'/members').exists())",
+        ".write": "$room.length >= 8 && auth != null && auth.token.email_verified == true && (root.child('rooms/'+$room+'/members/'+auth.token.email.toLowerCase().replace('.',',').replace('.',',').replace('.',',').replace('.',',').replace('.',',').replace('.',',')).exists() || !root.child('rooms/'+$room+'/members').exists())"
+      }
+    }
+  }
+}

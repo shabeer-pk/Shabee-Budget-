@@ -37,3 +37,9 @@
 - ഓരോ ചെലവിലും ആര് ചേർത്തു എന്ന് കാണിക്കും.
 
 > ശ്രദ്ധിക്കുക: റൂം കോഡ് ഒരു പാസ്‌വേഡ് പോലെയാണ്. എളുപ്പം ഊഹിക്കാവുന്നത് (12345678) ഇടരുത്; "പുതിയത്" ബട്ടൺ ഉപയോഗിച്ച് റാൻഡം കോഡ് എടുക്കുന്നതാണ് നല്ലത്.
+
+## 5. Google ലോഗിൻ (രണ്ട് ഇമെയിൽ മാത്രം ആക്സസ്)
+1. Firebase → **Authentication** → Get started → **Sign-in method** → **Google** → Enable → Save.
+2. Authentication → **Settings** → **Authorized domains** → Add domain: `shabeer-pk.github.io`
+3. Realtime Database → **Rules** → `database.rules.json`-ലെ മുഴുവൻ കോഡ് പേസ്റ്റ് ചെയ്ത് **Publish**.
+4. ആപ്പ് തുറന്ന് Google ലോഗിൻ → റൂം കോഡ് + പങ്കാളിയുടെ Gmail നൽകുക. ആ രണ്ട് ഇമെയിലിന് മാത്രമേ ഡാറ്റ കാണാനും മാറ്റാനും കഴിയൂ.
