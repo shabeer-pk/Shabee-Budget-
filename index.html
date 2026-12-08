@@ -180,15 +180,16 @@
             <div class="bg-gradient-to-br from-teal-50 to-emerald-50 p-4 rounded-2xl shadow-sm border border-emerald-100 print-shadow-none">
                 <div class="flex items-center justify-between text-teal-800 text-xs font-medium mb-1.5">
                     <span>ആഴ്ചയിലെ പരിധി</span>
-                    <span class="bg-white/80 text-teal-700 p-1 rounded-lg">
-                        <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
-                    </span>
+                    <button onclick="openWeeklyEditModal()" class="no-print text-teal-700 bg-white/80 hover:bg-white p-1 px-1.5 rounded-lg transition flex items-center gap-1" title="ആഴ്ചയിലെ പരിധി മാറ്റുക">
+                        <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                        <span class="text-[11px]">മാറ്റുക</span>
+                    </button>
                 </div>
                 <div class="flex items-baseline gap-1">
                     <span class="text-2xl md:text-3xl font-bold text-teal-900" id="weeklyLimitVal">250</span>
                     <span class="text-xs font-semibold text-teal-700">SAR</span>
                 </div>
-                <p class="text-[11px] text-teal-700/80 mt-1">4 ആഴ്ചത്തേക്കുള്ള സുരക്ഷിത കണക്ക്</p>
+                <p class="text-[11px] text-teal-700/80 mt-1" id="weeklyDailyText"></p>
             </div>
         </section>
 
@@ -206,6 +207,28 @@
             <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden p-0.5">
                 <div id="overallProgressBar" class="h-full bg-emerald-500 rounded-full progress-transition" style="width: 0%"></div>
             </div>
+        </section>
+
+        <!-- Weekly Tracker: progress, warnings and day-by-day graph -->
+        <section class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-100 print-shadow-none" id="weeklySection">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="font-semibold text-sm text-slate-700" id="weeklyTitle"></span>
+                    <span id="weeklyBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full"></span>
+                </div>
+                <span class="text-xs font-medium text-slate-500" id="weekRangeText"></span>
+            </div>
+            <div id="weeklyAlert" class="mb-3 p-3 rounded-xl border text-xs font-medium flex items-start gap-2.5"></div>
+            <div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-1.5">
+                <span><strong class="text-slate-800" id="weeklySpentText">0 SAR</strong> <span id="weeklyLimitText"></span></span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5">
+                <div id="weeklyProgressBar" class="h-full rounded-full progress-transition" style="width: 0%"></div>
+            </div>
+            <p class="text-xs text-slate-500 mt-2" id="weeklyTodayText"></p>
+            <div id="weeklyChart" class="relative h-32 flex items-end gap-1.5 mt-4 border-b border-slate-200"></div>
+            <div id="weeklyDayLabels" class="flex gap-1.5 mt-1"></div>
+            <p class="text-[11px] text-slate-500 mt-2" id="weeklyLegend"></p>
         </section>
 
         <!-- Two Column Layout for Desktop: Left (Add Expense + Categories), Right (History + Tips) -->
@@ -393,6 +416,24 @@
         </div>
     </div>
 
+    <!-- Modal: Edit Weekly Limit -->
+    <div id="weeklyModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-slate-800" id="weeklyModalTitle"></h3>
+                <button onclick="closeWeeklyEditModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-3" id="weeklyModalDesc"></p>
+            <input type="number" id="weeklyLimitInput" min="10" step="10" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 mb-4">
+            <div class="flex gap-2">
+                <button onclick="closeWeeklyEditModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">റദ്ദാക്കുക</button>
+                <button onclick="saveWeeklyLimit()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs">സേവ് ചെയ്യുക</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal: Confirm Reset Month -->
     <div id="resetModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
@@ -539,9 +580,9 @@
 
         function renderTips() {
             const tips = [
-                [L('1. ആഴ്ചയിൽ 250 SAR നിയമം', '1. The 250 SAR weekly rule'),
-                 L('1,000 റിയാൽ ഒരുമിച്ച് ചെലവാക്കാതെ ആഴ്ചയിൽ പരമാവധി 250 SAR എന്ന പരിധിയിൽ ഒതുക്കാൻ ശ്രമിക്കുക.',
-                   "Don't spend the whole 1,000 SAR at once. Try to stay within 250 SAR per week.")],
+                [L(`1. ആഴ്ചയിൽ ${formatSAR(getWeeklyLimit())} SAR നിയമം`, `1. The ${formatSAR(getWeeklyLimit())} SAR weekly rule`),
+                 L(`ഒരേ സമയം മുഴുവൻ ബജറ്റും ചെലവാക്കാതെ ആഴ്ചയിൽ പരമാവധി ${formatSAR(getWeeklyLimit())} SAR എന്ന പരിധിയിൽ ഒതുക്കാൻ ശ്രമിക്കുക.`,
+                   `Don't spend the whole budget at once. Try to stay within ${formatSAR(getWeeklyLimit())} SAR per week.`)],
                 [L('2. വെള്ളവും ചായയും കരുതുക', '2. Carry your own water and tea'),
                  L('പുറത്തുനിന്ന് ദിവസവും ചായയും കുപ്പിവെള്ളവും വാങ്ങുന്നത് ഒഴിവാക്കി താമസസ്ഥലത്ത് നിന്ന് വെള്ളം കരുതുക.',
                    'Avoid buying tea and bottled water outside every day. Carry water from where you stay.')],
@@ -889,6 +930,7 @@
 
         let appState = {
             totalBudget: 1000,
+            weeklyLimit: null,
             categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
             expenses: [],
             offers: [],
@@ -1048,6 +1090,7 @@
             if (!v) return;
 
             appState.totalBudget = Number(v.totalBudget) || 1000;
+            appState.weeklyLimit = v.weeklyLimit != null ? Number(v.weeklyLimit) : null;
 
             const cats = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
             Object.keys(cats).forEach(k => {
@@ -1208,6 +1251,8 @@
         // --- Core Calculations & Rendering ---
         function renderAll() {
             updateDashboard();
+            updateWeeklySection();
+            renderTips();
             renderCategories();
             renderExpenses();
             renderAlerts();
@@ -1228,7 +1273,7 @@
             const totalBudget = Number(appState.totalBudget);
             const totalSpent = getTotalSpent();
             const remaining = totalBudget - totalSpent;
-            const weeklyLimit = totalBudget / 4;
+            const weeklyLimit = getWeeklyLimit();
             const percentUsed = totalBudget > 0 ? Math.min((totalSpent / totalBudget) * 100, 100) : 0;
             const rawPercent = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
 
@@ -1436,6 +1481,155 @@
             });
         }
 
+        // --- Weekly limit & tracking (week = Sunday to Saturday) ---
+        function getWeeklyLimit() {
+            return appState.weeklyLimit != null ? appState.weeklyLimit : appState.totalBudget / 4;
+        }
+        function fmtDate(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        function spentOnDate(dateStr) {
+            return appState.expenses.filter(e => e.date === dateStr).reduce((s, e) => s + Number(e.amount), 0);
+        }
+        function weekStats() {
+            const now = new Date();
+            const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+            const startStr = fmtDate(start);
+            const endStr = fmtDate(new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7));
+            const spent = appState.expenses
+                .filter(e => e.date >= startStr && e.date < endStr)
+                .reduce((s, e) => s + Number(e.amount), 0);
+            const limit = getWeeklyLimit();
+            const elapsed = now.getDay() + 1; // days of this week so far, including today
+            return {
+                start, limit, spent,
+                pct: limit > 0 ? (spent / limit) * 100 : 0,
+                remaining: limit - spent,
+                daily: limit / 7,
+                todaySpent: spentOnDate(todayStr()),
+                elapsed,
+                projected: spent / elapsed * 7
+            };
+        }
+
+        // Toast message when a new expense crosses the 80% or 100% weekly mark (null otherwise)
+        function weeklyCrossingMessage(amount) {
+            const before = weekStats();
+            const limit = before.limit;
+            if (!(limit > 0)) return null;
+            const after = before.spent + amount;
+            if (before.spent < limit && after >= limit) {
+                return L(`പരിധി കഴിഞ്ഞു! ഈ ആഴ്ചത്തെ ${formatSAR(limit)} SAR പരിധി മറികടന്നു.`,
+                         `Over the limit! You have passed this week's ${formatSAR(limit)} SAR limit.`);
+            }
+            if (before.spent < limit * 0.8 && after >= limit * 0.8) {
+                return L(`ശ്രദ്ധിക്കുക: ഈ ആഴ്ചത്തെ പരിധിയുടെ 80% കഴിഞ്ഞു. ബാക്കി ${formatSAR(limit - after)} SAR മാത്രം.`,
+                         `Careful: 80% of this week's limit is used. Only ${formatSAR(limit - after)} SAR left.`);
+            }
+            return null;
+        }
+
+        function updateWeeklySection() {
+            const s = weekStats();
+            const end = new Date(s.start.getFullYear(), s.start.getMonth(), s.start.getDate() + 6);
+            const dm = d => `${d.getDate()}/${d.getMonth() + 1}`;
+
+            document.getElementById('weeklyTitle').textContent = L('ഈ ആഴ്ചത്തെ ചെലവ്', "This week's spending");
+            document.getElementById('weekRangeText').textContent = `${dm(s.start)} – ${dm(end)}`;
+            document.getElementById('weeklyDailyText').textContent = L(`ദിവസം ~${formatSAR(s.daily)} SAR (ആഴ്ചയിൽ ${formatSAR(s.limit)})`, `~${formatSAR(s.daily)} SAR per day (${formatSAR(s.limit)} a week)`);
+            document.getElementById('weeklySpentText').textContent = `${formatSAR(s.spent)} SAR`;
+            document.getElementById('weeklyLimitText').textContent = `/ ${formatSAR(s.limit)} SAR`;
+            document.getElementById('weeklyProgressBar').style.width = `${Math.min(s.pct, 100)}%`;
+            document.getElementById('weeklyTodayText').textContent = L(
+                `ഇന്ന്: ${formatSAR(s.todaySpent)} / ${formatSAR(s.daily)} SAR (ദിവസ പരിധി)`,
+                `Today: ${formatSAR(s.todaySpent)} / ${formatSAR(s.daily)} SAR (daily allowance)`);
+
+            // Status level and message (most serious condition first)
+            let level, msg;
+            if (s.pct >= 100) {
+                level = 'danger';
+                msg = L(`ഈ ആഴ്ചത്തെ ${formatSAR(s.limit)} SAR പരിധി കഴിഞ്ഞു! ${formatSAR(-s.remaining)} SAR അധികം.`,
+                        `This week's ${formatSAR(s.limit)} SAR limit is exceeded! ${formatSAR(-s.remaining)} SAR over.`);
+            } else if (s.pct >= 80) {
+                level = 'warning';
+                msg = L(`ശ്രദ്ധിക്കുക: ഈ ആഴ്ചത്തെ പരിധിയുടെ 80%-ലധികം ചെലവായി. ബാക്കി ${formatSAR(s.remaining)} SAR മാത്രം.`,
+                        `Careful: over 80% of this week's limit is spent. Only ${formatSAR(s.remaining)} SAR left.`);
+            } else if (s.todaySpent > s.daily) {
+                level = 'warning';
+                msg = L(`ഇന്നത്തെ ദിവസ പരിധിയായ ${formatSAR(s.daily)} SAR കഴിഞ്ഞു (ഇന്ന് ${formatSAR(s.todaySpent)} SAR).`,
+                        `Today's ${formatSAR(s.daily)} SAR daily allowance is exceeded (today: ${formatSAR(s.todaySpent)} SAR).`);
+            } else if (s.elapsed >= 3 && s.projected > s.limit) {
+                level = 'warning';
+                msg = L(`ഈ വേഗതയിൽ പോയാൽ ആഴ്ച അവസാനം ഏകദേശം ${formatSAR(Math.round(s.projected))} SAR ആകും (പരിധി ${formatSAR(s.limit)}).`,
+                        `At this pace you will reach about ${formatSAR(Math.round(s.projected))} SAR by week's end (limit ${formatSAR(s.limit)}).`);
+            } else {
+                level = 'safe';
+                msg = L(`ഈ ആഴ്ച സുരക്ഷിതം. ബാക്കി ${formatSAR(s.remaining)} SAR.`,
+                        `This week is on track. ${formatSAR(s.remaining)} SAR left.`);
+            }
+            const styles = {
+                danger:  { bar: 'bg-rose-600',    badge: 'bg-rose-100 text-rose-700',       box: 'bg-rose-50 border-rose-200 text-rose-800',       icon: 'alert-circle',  iconCls: 'text-rose-600',    label: L('പരിധി കഴിഞ്ഞു', 'Over limit') },
+                warning: { bar: 'bg-amber-500',   badge: 'bg-amber-100 text-amber-800',     box: 'bg-amber-50 border-amber-200 text-amber-800',     icon: 'alert-triangle', iconCls: 'text-amber-600', label: L('ശ്രദ്ധിക്കുക', 'Careful') },
+                safe:    { bar: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-700', box: 'bg-emerald-50 border-emerald-200 text-emerald-800', icon: 'check-circle', iconCls: 'text-emerald-600', label: L('സുരക്ഷിതം', 'Safe') }
+            }[level];
+            document.getElementById('weeklyProgressBar').className = `h-full rounded-full progress-transition ${styles.bar}`;
+            const badge = document.getElementById('weeklyBadge');
+            badge.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${styles.badge}`;
+            badge.textContent = styles.label;
+            const alertBox = document.getElementById('weeklyAlert');
+            alertBox.className = `mb-3 p-3 rounded-xl border text-xs font-medium flex items-start gap-2.5 ${styles.box}`;
+            alertBox.innerHTML = `<i data-lucide="${styles.icon}" class="w-4 h-4 shrink-0 mt-0.5 ${styles.iconCls}"></i><span>${msg}</span>`;
+
+            // Day-by-day graph for this week, with a dashed daily-allowance line
+            const todayS = todayStr();
+            const dayNames = lang === 'en'
+                ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+                : ['ഞായ', 'തിങ്ക', 'ചൊവ്വ', 'ബുധ', 'വ്യാഴ', 'വെള്ളി', 'ശനി'];
+            const days = [...Array(7)].map((_, i) => {
+                const d = new Date(s.start.getFullYear(), s.start.getMonth(), s.start.getDate() + i);
+                const ds = fmtDate(d);
+                return { ds, amt: spentOnDate(ds), future: ds > todayS };
+            });
+            const scale = Math.max(s.daily * 1.5, ...days.map(d => d.amt), 1);
+            const allowPct = (s.daily / scale) * 85;
+            document.getElementById('weeklyChart').innerHTML = days.map(d => {
+                const h = d.future ? 0 : (d.amt / scale) * 85;
+                const color = d.amt > s.daily ? 'bg-rose-500' : 'bg-emerald-500';
+                const label = !d.future && d.amt > 0 ? formatSAR(d.amt) : '';
+                return `<div class="flex-1 h-full flex flex-col justify-end items-center">
+                    <span class="text-[10px] font-semibold text-slate-600 h-4 leading-4">${label}</span>
+                    <div class="w-full max-w-[32px] rounded-t-md ${color}" style="height:${h}%"></div>
+                </div>`;
+            }).join('') + `<div class="absolute left-0 right-0 border-t-2 border-dashed border-slate-400 pointer-events-none" style="bottom:${allowPct}%"></div>`;
+            document.getElementById('weeklyDayLabels').innerHTML = days.map((d, i) =>
+                `<span class="flex-1 text-center text-[10px] ${d.ds === todayS ? 'font-bold text-slate-800' : 'text-slate-500'}">${dayNames[i]}</span>`
+            ).join('');
+            document.getElementById('weeklyLegend').innerHTML = L(
+                `<span class="inline-block w-4 border-t-2 border-dashed border-slate-400 align-middle"></span> ദിവസ പരിധി (${formatSAR(s.daily)} SAR) • ചുവപ്പ് = പരിധി കവിഞ്ഞ ദിവസം`,
+                `<span class="inline-block w-4 border-t-2 border-dashed border-slate-400 align-middle"></span> Daily allowance (${formatSAR(s.daily)} SAR) • Red = over allowance`);
+        }
+
+        function openWeeklyEditModal() {
+            document.getElementById('weeklyModalTitle').textContent = L('ആഴ്ചയിലെ പരിധി മാറ്റുക', 'Change weekly limit');
+            document.getElementById('weeklyModalDesc').textContent = L('ഒരു ആഴ്ചയിൽ ചെലവാക്കാൻ ഉദ്ദേശിക്കുന്ന തുക (SAR):', 'Amount you plan to spend per week (SAR):');
+            document.getElementById('weeklyLimitInput').value = getWeeklyLimit();
+            const modal = document.getElementById('weeklyModal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function closeWeeklyEditModal() {
+            const modal = document.getElementById('weeklyModal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+        function saveWeeklyLimit() {
+            if (!requireRoom()) return;
+            const val = parseFloat(document.getElementById('weeklyLimitInput').value);
+            if (val && val >= 10) {
+                roomRef.child('weeklyLimit').set(val);
+                closeWeeklyEditModal();
+                showToast(L(`ആഴ്ചയിലെ പരിധി ${formatSAR(val)} SAR ആയി മാറ്റി!`, `Weekly limit changed to ${formatSAR(val)} SAR!`));
+            }
+        }
+
         // --- Expense CRUD (all writes go to Firebase; the live listener re-renders) ---
         function handleExpenseSubmit(e) {
             e.preventDefault();
@@ -1448,6 +1642,7 @@
 
             if (!amount || amount <= 0) return;
             const finalNote = note || catName(appState.categories[category]);
+            const warn = editId ? null : weeklyCrossingMessage(amount);
 
             if (editId) {
                 roomRef.child('expenses/' + editId).update({ amount, category, note: finalNote, date });
@@ -1455,7 +1650,7 @@
                 cancelEdit();
             } else {
                 roomRef.child('expenses').push({ amount, category, note: finalNote, date, by: myName, ts: Date.now() });
-                showToast(L(`${formatSAR(amount)} SAR ചെലവ് രേഖപ്പെടുത്തി!`, `${formatSAR(amount)} SAR expense saved!`));
+                showToast(warn || L(`${formatSAR(amount)} SAR ചെലവ് രേഖപ്പെടുത്തി!`, `${formatSAR(amount)} SAR expense saved!`));
                 document.getElementById('expAmount').value = '';
                 document.getElementById('expNote').value = '';
             }
@@ -1464,8 +1659,9 @@
         function quickAddExpense(amount, category, key) {
             if (!requireRoom()) return;
             const note = L(QUICK_NOTES[key][0], QUICK_NOTES[key][1]);
+            const warn = weeklyCrossingMessage(amount);
             roomRef.child('expenses').push({ amount, category, note, date: todayStr(), by: myName, ts: Date.now() });
-            showToast(L(`${note} (${amount} SAR) ചേർത്തു!`, `${note} (${amount} SAR) added!`));
+            showToast(warn || L(`${note} (${amount} SAR) ചേർത്തു!`, `${note} (${amount} SAR) added!`));
         }
 
         function editExpense(id) {
